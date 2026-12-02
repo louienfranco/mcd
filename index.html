@@ -509,6 +509,7 @@
     .mock-pill.locked svg { width: 11px; height: 11px; }
 
     .mock-table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+    #panel-portal .mock-table { min-width: 0; }
     .mock-table {
       width: 100%;
       min-width: 540px;
@@ -617,6 +618,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 10px 12px;
       border: 1px solid #fed7aa;
       border-radius: 6px;
@@ -624,7 +626,7 @@
       font-size: 12px;
     }
     .duty-meter strong { color: #9a3412; }
-    .duty-meter span { font-weight: 700; color: #c2410c; }
+    .duty-meter span { font-weight: 700; color: #c2410c; white-space: nowrap; flex: none; }
 
     /* ===== Sections ===== */
     .section {
@@ -1062,7 +1064,6 @@
                         <tr>
                           <th>Nickname</th>
                           <th>First Name</th>
-                          <th>Last Name</th>
                           <th>Status</th>
                         </tr>
                       </thead>
@@ -1070,25 +1071,21 @@
                         <tr>
                           <td><span class="dot dot-green" aria-hidden="true"></span> &nbsp;<span class="cc-text">BJ</span></td>
                           <td>Mark</td>
-                          <td>Santos</td>
                           <td>TA Saved</td>
                         </tr>
                         <tr>
                           <td><span class="dot dot-green" aria-hidden="true"></span> &nbsp;CYLLE</td>
                           <td>Cylle</td>
-                          <td>Reyes</td>
                           <td>TA Saved</td>
                         </tr>
                         <tr>
                           <td><span class="dot dot-orange" aria-hidden="true"></span> &nbsp;HELEN</td>
                           <td>Helen</td>
-                          <td>Cruz</td>
                           <td>Request Off</td>
                         </tr>
                         <tr>
                           <td><span class="dot dot-green" aria-hidden="true"></span> &nbsp;ZYRA</td>
                           <td>Zyra</td>
-                          <td>Lim</td>
                           <td>TA Saved</td>
                         </tr>
                       </tbody>
@@ -1344,5 +1341,5 @@
       }
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63736adc8b2b7c2',t:'MTc5NjE4MTgxMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63736adc8b2b7c2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6373f611aac19b7',t:'MTc5NjE4MjE2OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6373f611aac19b7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
