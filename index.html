@@ -86,9 +86,13 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex: none;
       min-width: 0;
       text-decoration: none;
       color: inherit;
+    }
+    .brand > div {
+      min-width: 0;
     }
     .brand-mark {
       display: inline-flex;
@@ -117,11 +121,14 @@
       color: var(--muted);
       line-height: 1.2;
       margin-top: 2px;
+      white-space: nowrap;
     }
     .header-nav {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
+      white-space: nowrap;
+      flex: none;
     }
     .header-nav a {
       color: var(--muted);
@@ -131,6 +138,49 @@
       transition: color 0.15s;
     }
     .header-nav a:hover { color: var(--ink); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border: 1px solid var(--ink);
+      border-radius: 7px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s, transform 0.15s;
+    }
+    .btn-primary:hover { background: #27272a; }
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+    .btn-primary svg { width: 15px; height: 15px; flex: none; }
+    .btn-compact {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
     .version-pill {
       display: inline-flex;
       align-items: center;
@@ -201,25 +251,82 @@
     }
     .hero-highlights {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      margin-top: 24px;
+      margin-top: 18px;
     }
-    .highlight-chip {
+    .highlight-ticker {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
+      max-width: 100%;
+      min-height: 34px;
       padding: 6px 12px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 999px;
       background: var(--surface);
       font-size: 12px;
       font-weight: 600;
       color: var(--ink-2);
       box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      user-select: none;
     }
-    .highlight-chip svg { width: 14px; height: 14px; color: var(--green); flex: none; }
+    .highlight-ticker:focus-visible {
+      outline: 2px solid var(--blue-accent);
+      outline-offset: 2px;
+    }
+    .highlight-ticker > svg {
+      width: 14px;
+      height: 14px;
+      color: var(--green);
+      flex: none;
+    }
+    .highlight-track {
+      display: inline-grid;
+      align-items: center;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .highlight-item {
+      grid-area: 1 / 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .highlight-item.is-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .highlight-item.is-exit {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    .highlight-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 2px;
+      flex: none;
+    }
+    .highlight-dots i {
+      display: block;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: #d4d4d8;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .highlight-dots i.is-active {
+      width: 14px;
+      background: var(--green);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .highlight-item, .highlight-dots i { transition: none; }
+    }
 
     /* ===== Cover Showcase (Interactive Mockup, Self-Contained) ===== */
     .showcase-wrap {
@@ -710,6 +817,9 @@
 
     [hidden] { display: none !important; }
 
+    @media (max-width: 980px) {
+      .header-nav { display: none; }
+    }
     @media (max-width: 900px) {
       .preview-grid { grid-template-columns: 1fr; }
       .portal-grid { grid-template-columns: 1fr; }
@@ -720,10 +830,12 @@
     @media (max-width: 600px) {
       .container { padding: 0 16px; }
       .header-inner { gap: 8px; }
-      .header-nav { display: none; }
-      .brand-sub { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 145px; }
+      .brand { min-width: 0; flex: 1 1 auto; }
+      .brand-sub { font-size: 10px; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
       .version-pill { padding: 0 8px; font-size: 10px; }
       .version-sync-label { display: none; }
+      .header-actions .version-pill { display: none; }
+      .btn-compact { height: 32px; padding: 0 10px; font-size: 11.5px; }
       .hero { padding: 32px 0 28px; }
       .showcase-bar { padding: 10px 12px; gap: 8px; }
       .showcase-dots, .showcase-caption { display: none; }
@@ -751,7 +863,13 @@
         <a href="#workflow">Workflow</a>
         <a href="#capabilities">Capabilities</a>
       </nav>
-      <span class="version-pill"><span class="live-dot" aria-hidden="true"></span>v1.0.1<span class="version-sync-label"> &middot; Real-Time Sync</span></span>
+      <div class="header-actions">
+        <span class="version-pill"><span class="live-dot" aria-hidden="true"></span>v1.0.1<span class="version-sync-label"> &middot; Real-Time Sync</span></span>
+        <a class="btn-primary btn-compact" href="/people/">
+          Open Crew Portal
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
     </div>
   </header>
 
@@ -767,19 +885,26 @@
           <p class="hero-desc">
             CrewSched connects the manager&rsquo;s daily schedule builder with a mobile-ready Crew Portal&mdash;keeping shift ranges, Time of Availability, Request Off dates, and consecutive duty-day tracking synchronized in real time.
           </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="/people/">
+              Open Crew Portal
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
           <div class="hero-highlights">
-            <span class="highlight-chip">
+            <button class="highlight-ticker" id="highlightTicker" type="button" aria-live="polite" aria-label="Key feature highlights (click to cycle)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Multi-Day Sequential Range Plotting
-            </span>
-            <span class="highlight-chip">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              7th Consecutive Duty-Day Warnings
-            </span>
-            <span class="highlight-chip">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Live Read-Only Mobile Crew Schedule
-            </span>
+              <span class="highlight-track">
+                <span class="highlight-item is-active">Multi-Day Sequential Range Plotting</span>
+                <span class="highlight-item">7th Consecutive Duty-Day Warnings</span>
+                <span class="highlight-item">Live Read-Only Mobile Crew Schedule</span>
+              </span>
+              <span class="highlight-dots" aria-hidden="true">
+                <i class="is-active"></i>
+                <i></i>
+                <i></i>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -1178,7 +1303,46 @@
           });
         });
       });
+
+      var ticker = document.getElementById('highlightTicker');
+      if (ticker) {
+        var items = ticker.querySelectorAll('.highlight-item');
+        var dots = ticker.querySelectorAll('.highlight-dots i');
+        var idx = 0;
+        var timer = null;
+
+        function show(next) {
+          if (next === idx || !items.length) return;
+          var prev = idx;
+          items[prev].classList.remove('is-active');
+          items[prev].classList.add('is-exit');
+          setTimeout(function () { items[prev].classList.remove('is-exit'); }, 360);
+          idx = next;
+          items[idx].classList.add('is-active');
+          dots.forEach(function (d, i) { d.classList.toggle('is-active', i === idx); });
+        }
+
+        function startTimer() {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          stopTimer();
+          timer = setInterval(function () {
+            show((idx + 1) % items.length);
+          }, 2600);
+        }
+
+        function stopTimer() {
+          if (timer) { clearInterval(timer); timer = null; }
+        }
+
+        ticker.addEventListener('click', function () {
+          show((idx + 1) % items.length);
+          startTimer();
+        });
+        ticker.addEventListener('mouseenter', stopTimer);
+        ticker.addEventListener('mouseleave', startTimer);
+        startTimer();
+      }
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a636eb98db0add63',t:'MTc5NjE3ODczOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a636eb98db0add63',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63736adc8b2b7c2',t:'MTc5NjE4MTgxMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63736adc8b2b7c2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
