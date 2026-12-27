@@ -298,19 +298,28 @@
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
       '</styleSheet>';
 
+    var maxColCount = colWidthsPx.length || rows.reduce(function (mx, r) { return Math.max(mx, r ? r.length : 0); }, 1);
+    var lastColRef = colLetter(Math.max(0, maxColCount - 1));
+    var lastRowNum = Math.max(1, rows.length);
+    var printAreaRef = "'" + sheetName.replace(/'/g, "''") + "'!$A$1:$" + lastColRef + "$" + lastRowNum;
+
     var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
       '<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>' +
       '<sheetFormatPr defaultRowHeight="' + rowHeightPt + '"/>' +
       colsXml +
       '<sheetData>' + sheetRowsXml.join('') + '</sheetData>' +
       mergesXml +
-      '<pageSetup orientation="landscape" fitToWidth="1" fitToHeight="1"/>' +
+      '<printOptions horizontalCentered="1" verticalCentered="0"/>' +
+      '<pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0.15" footer="0.15"/>' +
+      '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/>' +
       '</worksheet>';
 
     var workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
       '<sheets><sheet name="' + escXml(sheetName) + '" sheetId="1" r:id="rId1"/></sheets>' +
+      '<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">' + escXml(printAreaRef) + '</definedName></definedNames>' +
       '</workbook>';
 
     var contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +

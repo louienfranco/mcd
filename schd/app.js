@@ -3656,10 +3656,10 @@
     function buildFullScheduleGridModel() {
       recomputeHours();
       var HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-      var COL_WIDTHS = [110, 130, 68, 48, 34, 36];
+      var COL_WIDTHS = [114, 158, 72, 50, 36, 38];
       for (var hc = 0; hc < 24; hc++) COL_WIDTHS.push(36);
-      // Col 30 (AE): 20px gap, Col 31 (AF): 124px label, Col 32 (AG): 112px value/CALL-IN, Col 33 (AH): 16px gap, Col 34 (AI): 176px Meal/Sign
-      COL_WIDTHS.push(20, 124, 112, 16, 176);
+      // Col 30 (AE): 20px gap, Col 31 (AF): 144px label, Col 32 (AG): 116px value/CALL-IN, Col 33 (AH): 16px gap, Col 34 (AI): 186px Meal/Sign
+      COL_WIDTHS.push(20, 144, 116, 16, 186);
       var COL_COUNT = COL_WIDTHS.length; // 35
 
       var rows = [];
