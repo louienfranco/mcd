@@ -1,0 +1,711 @@
+/* Structural, state, third-party export, and native-control exceptions only.
+   Shared presentation recipes are Tailwind utilities in HTML and JS templates. */
+:root{--sidebar-w:clamp(245px,19vw,280px);--schedule-width:688px;--ui-border:#e4e4e7;--ui-bg:#fff;--ui-ink:#18181b;--ui-muted:#52525b;--ui-control-h:26px;--ui-micro-h:22px;--ui-gap:6px;--ui-font-size:12px;--ui-title-size:14px;--ui-label-size:11.5px}
+html,body{height:100%;overflow:hidden;background:#fafafa;color:#18181b;font:13px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body,.main,.sidebar{height:100vh;height:100dvh}
+[hidden]{display:none!important}
+button{cursor:pointer}button:disabled{cursor:not-allowed}
+/* One focus stroke, drawn INSIDE the border box: no outline/ring stacking or
+   scrollable overflow. Applies equally to static and JS-generated controls. */
+*,*::before,*::after{box-sizing:border-box}
+:root{--ui-focus:#a1a1aa}
+:where(button,a[href],input,select,textarea,summary,[tabindex],[contenteditable]){outline:1px solid transparent;outline-offset:-1px}
+:where(button,a[href],input,select,textarea,summary,[tabindex],[contenteditable]):focus-visible,
+:where(input,select,textarea,[contenteditable]:not([contenteditable=false])):focus{
+  outline:1px solid var(--ui-focus)!important;outline-offset:-1px!important
+}
+/* Solid action backgrounds need a light stroke for keyboard contrast. */
+:is(.bg-brand,.bg-danger,.bg-blue-600,.bg-red-600,.bg-gray-900,.bg-red-700,.bg-success,.primary,.danger,.skip-link,.btn-move-done){--ui-focus:#fff}
+:where(input,select,textarea,[contenteditable])[aria-invalid=true]{--ui-focus:#b91c1c}
+/* Single-line fields cannot establish tiny internal scroll containers. Multiline
+   textareas/contenteditables intentionally retain their native scrolling. */
+:where(input,select,textarea){min-width:0;max-width:100%}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]){overflow:clip}
+
+:where(input,select,textarea)[aria-invalid=true]{border-color:#b91c1c}
+.skip-link{position:fixed;left:1rem;top:1rem;z-index:10000;transform:translateY(-200%);padding:.75rem 1rem;border-radius:6px;background:#18181b;color:#fff}
+.skip-link:focus{transform:none}
+.sidebar{width:min(var(--sidebar-w),calc(100vw - 64px))}
+.main{overflow:hidden;margin-left:var(--sidebar-w)}
+.sidebar .nav-btn>span:last-child{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-btn.active{background:#f4f4f5;color:#18181b;font-weight:600}
+.sidebar-overlay{opacity:0;pointer-events:none;transition:opacity .2s}
+.sidebar-overlay.open{opacity:1;pointer-events:auto}
+#hamburger{display:none}
+.topbar{height:56px}
+#scheduleSearchLabel{height:var(--ui-control-h);border:1px solid #e4e4e7;border-radius:6px;background:white;padding:0 10px}
+#scheduleSearchLabel input{border:0;min-width:0;width:100%;height:100%;background:transparent;font-size:var(--ui-font-size)}
+/* The search label owns the border: never focus both it and its input. */
+#scheduleSearchLabel:focus-within{border-color:var(--ui-focus)}
+#scheduleSearchLabel input:focus{outline:none!important;box-shadow:none}
+@media(max-width:899.98px){.main{margin-left:0}.sidebar{visibility:hidden;transform:translateX(-100%)}.sidebar.open{visibility:visible;transform:translateX(0)}#hamburger{display:inline-flex}}
+@media(min-width:900px){.sidebar-overlay{display:none}}
+@media(max-width:480px){.topbar{padding:0 12px;gap:8px}.topbar>div:first-child{gap:8px}.topbar>div:last-child{display:none}.topbar>div:last-child>div{display:none}.content{padding:12px}#pageTitle{font-size:14px}}
+/* Fixed compact schedule is intentionally scrollable, not squeezed into unreadable columns. */
+.schedule-table{width:var(--schedule-width);min-width:var(--schedule-width);max-width:var(--schedule-width);margin-inline:auto}
+.schedule-table col:nth-child(1),.schedule-table col:nth-child(3){width:163.28px}
+.schedule-table col:nth-child(2){width:180.67px}.schedule-table col:nth-child(4){width:77.89px}
+.schedule-table col:nth-child(5),.schedule-table col:nth-child(6){width:50.89px}
+.schedule-card-head{min-width:0}
+#tableBadge{border:1px solid #e4e4e7;background:#f4f4f5;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;line-height:20px}
+.schedule-card-actions{min-width:0}
+.cell{border:1px solid #e4e4e7;background:#fff;padding:2px 4px;vertical-align:middle;line-height:1.35}
+.ce{display:block;width:100%;max-width:100%;min-width:0;min-height:16px;margin:0;padding:2px 4px;border-radius:4px}
+.schedule-table .ce,.schedule-table .section-title-edit,.schedule-table tr.row-colheader>td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ce:focus,.meta-input:focus{background:#fffbeb}
+.meta-input-wrap{padding:0}.meta-input.val,.crew-role,.is-cc,.crew-hrs.is-overtime{color:#b91c1c}
+tr.row-colheader>td{position:sticky;top:-1px;z-index:5;background:#fff9db;color:#343a40;background-clip:padding-box;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+tr.row-colheader>td:first-child{text-align:left}
+tr.row-section>td{background:#dbeafe;color:#1e3a8a;font-weight:600}
+tr.row-crew:hover>td{background:#fafafa}
+.schedule-table .crew-name,.schedule-table .section-start{position:relative}
+.schedule-table .section-head{padding-left:26px}
+.schedule-table .crew-role .ce{display:block;font-size:12px;line-height:16px;padding:0 2px}
+.schedule-table .crew-input{display:block;width:100%;max-width:100%;border:0;background:transparent;font:inherit;text-align:center;color:inherit;padding:0;text-overflow:ellipsis;border-radius:4px;cursor:pointer;caret-color:transparent}
+.crew-input:focus{background:#fff}
+.schedule-table .crew-meal{padding-right:4px}
+.schedule-table .crew-name>.row-del-btn,.schedule-table .section-start>.row-del-btn{pointer-events:auto}
+.schedule-table .btn-row-del{left:3px;right:auto}
+/* Delete Item mode: the same slot the drag handle uses in Move Item. The buttons only
+   exist while a header is in delete mode, so the schedule stays clean the rest of the
+   time and nothing hides behind a scrolling menu. */
+.schedule-table .row-del-btn{position:absolute;left:3px;top:50%;transform:translateY(-50%);z-index:2;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:transparent;color:#a1a1aa;cursor:pointer;transition:color .12s,background-color .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.schedule-table .row-del-btn svg{width:14px;height:14px}
+.schedule-table .row-del-btn:hover{background:#fee2e2;color:#b91c1c}
+.schedule-table .row-del-btn:active{background:#fecaca;color:#b91c1c}
+.schedule-table .row-del-btn:focus-visible{outline:2px solid #b91c1c;outline-offset:1px;background:#fee2e2;color:#b91c1c}
+/* The button never eats a scroll gesture: it only reacts to a tap. */
+.schedule-table .row-del-btn{touch-action:manipulation}
+@media (hover:none){.schedule-table .row-del-btn{color:#71717a}}
+/* A section header's own options button survives for header actions; it is the
+   same size, so the two never collide. */
+.schedule-table .drag-handle{position:absolute;left:3px;top:50%;transform:translateY(-50%);z-index:1;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#52525b;cursor:grab;touch-action:none}
+.schedule-table .drag-handle:hover{background:#f4f4f5}
+.schedule-table .btn-section-menu{position:absolute;left:3px;top:50%;transform:translateY(-50%);width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:#52525b;background:transparent}
+.schedule-table .btn-move-done{background:#18181b;color:#fff;border-color:#18181b}
+.schedule-table tr.move-item{cursor:grab}.schedule-table tr.move-item>td{touch-action:none}
+.schedule-table tr.move-item .crew-name .ce,.schedule-table tr.move-item .crew-input{width:calc(100% - 24px);margin-left:20px}
+.drag-ghost{position:fixed;left:0;top:0;margin:0;z-index:90;pointer-events:none;table-layout:fixed;border-collapse:collapse;background:#fff;box-shadow:0 14px 30px #10182844;outline:1.5px solid #a1a1aa;opacity:.96;will-change:transform}
+.drag-ghost>tbody>tr>td{background:white}
+.schedule-table tr.drag-source>td{opacity:.35;background:#f4f4f5}
+body.is-dragging-row,body.is-dragging-row *{cursor:grabbing!important;user-select:none!important}
+.drop-before{box-shadow:0 -2px #71717a}.drop-after{box-shadow:0 2px #71717a}
+/* Dynamic menus retain their hook classes; source templates provide regular control utilities. */
+.sec-menu,.dir-menu-panel,#moreMenu{z-index:80;min-width:180px;max-width:calc(100vw - 32px);padding:4px;background:#fff;border:1px solid #e4e4e7;border-radius:8px;box-shadow:0 4px 12px #0002}
+.sec-menu{position:fixed;max-height:60vh;overflow:auto}.dir-menu-panel,#moreMenu{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column}
+.sec-menu button,.dir-menu-panel button,#moreMenu button{display:block;width:100%;border:0;background:#fff;border-radius:4px;padding:8px 10px;text-align:left;font-size:13px;color:#18181b;white-space:nowrap}
+.sec-menu button:hover,.dir-menu-panel button:hover,#moreMenu button:hover{background:#f4f4f5}
+.sec-menu button[data-m=delheader],.dir-menu-panel button[data-m=delete]{color:#b91c1c}
+.sec-menu-back{border-bottom:1px solid #e4e4e7!important;color:#52525b!important}
+.sec-menu-empty{padding:8px 10px;font-size:12px;color:#52525b}
+/* Directory tables: shared geometry, sticky headings and intentional horizontal overflow. */
+.directory-search>svg{display:none}
+.directory-search input,#q{border:1px solid #e4e4e7;border-radius:6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 9px center}
+.directory-search input::placeholder,#q::placeholder{color:#52525b;opacity:1}
+.directory-table th,.directory-table td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.directory-table thead th{position:sticky;top:0;z-index:2;padding:6px 8px;background:#fafafa;color:#52525b;font-size:12px;font-weight:500;text-align:left;border-bottom:1px solid #e4e4e7}
+.directory-table .directory-group th{padding:6px 8px;font-size:12px;font-weight:600;text-align:left;border-bottom:1px solid #e4e4e7;overflow:visible}
+.directory-person td{padding:6px 8px;height:30px;font-size:13px;color:#3f3f46;background:#fff;border-right:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7;vertical-align:middle}
+.directory-person td:last-child{border-right:0}.directory-person td:first-child{font-weight:500;color:#18181b}
+.directory-person td.directory-name-cell{padding-right:30px}
+.directory-person.is-clickable{cursor:pointer}.directory-person:hover td{background:#f4f4f5}
+.directory-cc .directory-group th{background:#fef2f2;color:#b91c1c;box-shadow:inset 3px 0 #dc2626}
+.directory-gel .directory-group th{background:#f0fdf4;color:#15803d;box-shadow:inset 3px 0 #16a34a}
+.directory-crew .directory-group th{background:#eff6ff;color:#1d4ed8;box-shadow:inset 3px 0 #2563eb}
+.directory-group-count{position:sticky;right:8px}.directory-group-line>span:first-child{position:sticky;left:16px}
+#directoryTable{width:100%;min-width:470px}#directoryTable th:first-child{width:30%}
+#directoryTable th:nth-child(n+2){width:35%}
+#tbl{width:1540px;min-width:1540px;max-width:1540px}
+#tbl col:first-child{width:116px!important}#tbl col:nth-child(2),#tbl col:nth-child(3){width:155px!important}#tbl col:nth-child(4){width:176px!important}#tbl col:nth-child(n+5){width:134px!important}
+#tbl td:first-child{position:sticky;left:0;z-index:2;background:#fff;border-right:1px solid #e4e4e7}
+#tbl thead th:first-child{left:0;z-index:4}#tbl tr:hover td:first-child{background:#f4f4f5}
+.ta-dot{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;vertical-align:middle;border:1.5px solid #71717a;background:transparent}.ta-dot.has{background:#15803d;border-color:#15803d}
+/* Shared compact header sizing. Explicit pixels keep these controls consistent
+   with the legacy 13px UI without rescaling tables or dialogs. */
+:is(#tableCard,#directoryCard,#schedulerCard,#trackingCard,#eventsCard) .crew-view-header{padding:12px 16px}
+.crew-view-header h2{font-size:14px;font-weight:600;line-height:18px}
+.crew-view-header :is(.directory-subtitle,.sub){margin-top:2px;font-size:12px;line-height:16px}
+.crew-view-header .crew-toolbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;min-width:0;margin-top:8px;gap:6px}
+.crew-view-header .crew-toolbar-left{display:flex;flex:1 1 0%;min-width:0;align-items:center;gap:6px}
+.crew-view-header :is(.directory-count,.pill,#tableBadge){display:inline-flex;align-items:center;justify-content:center;height:var(--ui-control-h);width:auto;min-width:64px;padding:0 8px;border-radius:5px;font-size:11.5px;font-weight:500;line-height:1}
+.crew-view-header .crew-toolbar-search{flex:1 1 220px;min-width:0;max-width:220px}
+.crew-view-header .crew-toolbar-search input{display:block;width:100%;min-width:0;max-width:100%;height:var(--ui-control-h);padding:0 8px 0 28px;font-size:var(--ui-font-size);line-height:16px}
+.crew-view-header .crew-toolbar-right{display:flex;flex:0 0 auto;width:auto;align-items:center;gap:5px}
+.crew-view-header :is(#btnDirectoryMenu,#btnMore,#btnScheduleMenu,#btnScheduleEvents,#btnRequestOff){height:var(--ui-control-h);width:var(--ui-control-h);padding:0;border-radius:5px;font-size:13px;line-height:1}
+.crew-view-header :is(#btnDirectoryMenu,#btnMore,#btnScheduleMenu,#btnScheduleEvents,#btnRequestOff) svg{width:13px;height:13px}
+.crew-view-header :is(#btnAddPerson,#btnAddEvent,#btnTrackingSyncRestDays){height:var(--ui-control-h);padding:0 8px;border-radius:5px;font-size:11.5px;font-weight:500;line-height:1}
+@media(min-width:640px){:is(#tableCard,#directoryCard,#schedulerCard,#trackingCard,#eventsCard) .crew-view-header{padding-left:18px;padding-right:18px}}
+/* Keep the full action labels and search on one line even on a 320px phone. */
+@media(max-width:359px){
+  .crew-view-header :is(.crew-toolbar,.crew-toolbar-left,.crew-toolbar-right){gap:4px}
+  .crew-view-header :is(.directory-count,.pill,#tableBadge){min-width:0;padding-left:5px;padding-right:5px}
+  .crew-view-header :is(#btnAddPerson,#btnAddEvent,#btnTrackingSyncRestDays){padding-left:6px;padding-right:6px}
+}
+/* TA card selectors are intentionally local: they do not restyle the main page header. */
+#schedulerCard .card>header{border-bottom:1px solid #e4e4e7}
+#schedulerCard .sub{color:#52525b}
+#schedulerCard .pill,#schedulerCard #pill,#directoryCard #directoryCount,#trackingCard #trackingCount,#eventsCard #eventsCount,
+:is(#directoryCard,#schedulerCard,#trackingCard,#eventsCard) :is(.directory-count,.pill,#tableBadge){
+  color:#3f3f46;
+}
+#schedulerCard .pill{border:1px solid #e4e4e7;border-radius:6px;background:#f4f4f5}
+.menu-wrap{position:relative}#btnMore{border:1px solid #e4e4e7;border-radius:6px;font-size:15px;background:#fff}
+#schedulerCard .wrap{flex:1;min-height:0;overflow:auto}
+#schedulerCard .status{padding:10px 20px;font-size:12px;color:#52525b}.status:empty{display:none}
+.empty{padding:16px;text-align:center;font-size:12px;color:#52525b}
+/* Dialogs and custom native replacements. */
+.overlay,.preview-overlay{display:none}.overlay.open,.preview-overlay.open{display:flex}
+.overlay,.preview-overlay,.modal-back{background:rgb(0 0 0 / .5);backdrop-filter:none}
+.modal-back{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{width:100%;max-width:380px;max-height:calc(100dvh - 32px);overflow:auto;padding:20px;background:white;border:1px solid #e4e4e7;border-radius:8px;box-shadow:0 10px 30px #0003}
+.modal h2{margin-bottom:6px;font-size:15px;font-weight:600}.modal p{margin-bottom:16px;font-size:13px;color:#52525b}
+.modal .actions{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+.modal button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:var(--ui-control-h);min-width:56px;padding:0 10px;border:1px solid #e4e4e7;background:white;color:#18181b;border-radius:5px;font-size:11.5px;font-weight:500;line-height:1;transition:background-color .15s}
+.modal button:hover{background:#f4f4f5}.modal button.primary{background:#18181b;border-color:#18181b;color:white}.modal button.primary:hover{background:#27272a}.modal button.danger{background:#b91c1c;border-color:#b91c1c;color:white}
+#addPersonForm{display:flex;flex-direction:column;gap:12px}#addPersonForm .field{display:flex;flex-direction:column;gap:6px}
+#addPersonForm label{font-size:12px;font-weight:600}
+#addPersonForm input{width:100%;min-width:0;height:var(--ui-control-h);border:1px solid #e4e4e7;border-radius:6px;padding:0 10px;font:inherit;font-size:var(--ui-font-size);line-height:18px;background:#fff}
+.dd{position:relative;min-width:0}.modal button.dd-btn{width:100%;min-width:0;justify-content:space-between;text-align:left;font-size:var(--ui-font-size);font-weight:400}.dd-btn svg{width:12px;height:12px;flex-shrink:0;color:#52525b}
+.dd-panel{position:fixed;z-index:550;max-height:260px;overflow-y:auto;padding:4px;background:white;border:1px solid #e4e4e7;border-radius:6px;box-shadow:0 10px 20px #0002}
+.dd-panel .dd-opt{display:flex;width:100%;height:auto;justify-content:space-between;gap:12px;padding:7px 10px;border:0;border-radius:4px;background:white;color:#18181b;text-align:left;font-size:12.5px}
+.dd-opt:hover{background:#f4f4f5}.dd-opt[aria-selected=true]{background:#eff6ff;color:#1d4ed8;font-weight:600}
+select.dd-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+.group-dialog{margin:auto;padding:0;width:min(450px,calc(100vw - 32px));max-height:88dvh;color:#18181b;background:#fff;border:1px solid #e4e4e7;border-radius:8px;box-shadow:0 10px 30px #0003}
+.group-dialog{overflow:hidden}
+.group-dialog::backdrop{background:rgb(0 0 0 / .5)}.group-dialog form{display:flex;flex-direction:column;max-height:88dvh}.group-dialog-head,.group-dialog-foot{flex:none}.group-dialog-head h3{font-size:15px;font-weight:600}
+.group-item-row{grid-template-columns:minmax(0,1fr) var(--ui-control-h)}
+.group-item-row .gi-name{grid-column:1;grid-row:1}
+.group-item-row .gi-time{grid-column:1;grid-row:2}
+.group-item-row .gi-del{grid-column:2;grid-row:1 / span 2;height:var(--ui-control-h);width:var(--ui-control-h);min-width:var(--ui-control-h);padding:0}
+.group-item-row .gi-hrs{grid-column:1/-1;white-space:normal;overflow-wrap:anywhere}
+.preview-modal{height:min(92dvh,calc(100dvh - 32px));max-height:100%}
+.ta-pick{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.ta-pick:hover{background:#fffbeb}
+.ta-grid [role=listbox]{max-height:180px}
+.av-opt{display:flex;align-items:center;justify-content:center;min-height:var(--ui-control-h);min-width:0;white-space:normal;text-align:center;line-height:16px}
+.av-input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.av-opt{display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 10px;border:1px solid #e4e4e7;border-radius:6px;font-size:12px;font-weight:500;color:#3f3f46;background:#fff;cursor:pointer;user-select:none}
+.av-input:checked+.av-opt{background:#18181b;color:#fff;border-color:#18181b}
+.av-input:focus-visible{outline:none!important}
+.av-input:focus-visible+.av-opt{outline:1px solid var(--ui-focus);outline-offset:-1px}
+.av-input:checked+.av-opt{--ui-focus:#fff}
+.av-input:disabled+.av-opt{opacity:.5;cursor:not-allowed}
+.av-grid.av-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* from / to: label + custom dropdown share one row, both dropdowns the same width. */
+.av-time-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;min-width:0;font-size:12px;color:#52525b}
+/* Two equal columns so the from/to dropdowns line up exactly: the caption column is a
+   fixed 2.5em, wide enough for "from", and the control fills the rest. */
+.av-time-lbl{display:grid;grid-template-columns:2.5em minmax(0,1fr);align-items:center;column-gap:6px;min-width:0;flex:1 1 0;white-space:nowrap}
+.av-time-lbl .ui-field-wrap,.av-time-lbl .relative{min-width:0;width:auto}
+.av-time-lbl .av-time-sel{width:100%}
+.av-time-row .av-time-err{flex:0 0 100%;font-size:11px;line-height:16px;color:#b91c1c}
+.app-toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,12px);max-width:calc(100vw - 32px);padding:10px 14px;border-radius:6px;background:#18181b;color:white;font-size:13px;box-shadow:0 4px 12px #0003;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:600}.app-toast.show{opacity:1;transform:translate(-50%,0)}
+/* Compact control/dialog rhythm shared across all views and modals. */
+.sidebar .nav-btn{height:28px;border-radius:5px;font-size:12.5px;line-height:18px}
+.topbar #pageTitle{font-size:14px;font-weight:600;line-height:18px}
+.crew-view-header #scheduleSearchLabel{padding:0 8px;gap:5px;border-radius:5px}
+.crew-view-header #scheduleSearchLabel input{height:100%;padding:0}
+.crew-view-header #scheduleSearchLabel svg{width:13px;height:13px;flex-shrink:0}
+.ui-action,.ui-field,.ui-select-button{height:var(--ui-control-h);font-size:var(--ui-font-size);line-height:16px;border-radius:5px}
+.ui-action{padding:0 8px;font-size:11.5px;font-weight:500}
+.ui-field{padding:0 8px}
+.ui-select-button{min-width:0;padding:0 8px}
+.ui-date-button{height:var(--ui-control-h);border:1px solid #e4e4e7;background:#fff;padding:0 8px;border-radius:5px}
+.ui-date-button:hover{background:#fafafa;border-color:#d4d4d8}
+.ui-date-button svg{width:13px;height:13px;flex-shrink:0;color:#52525b}
+.schedule-table .ui-date-button{border-color:transparent;background:transparent;padding:0 6px}
+.schedule-table .ui-date-button:hover{background:#f4f4f5;border-color:transparent}
+.ui-icon-button{width:var(--ui-control-h);height:var(--ui-control-h);padding:0;border-radius:5px}
+.btn.btn-icon{width:var(--ui-control-h);min-width:var(--ui-control-h);height:var(--ui-control-h);padding:0;gap:0}
+.field-label{font-size:var(--ui-label-size);line-height:16px}
+.ui-dialog-panel{min-width:0;min-height:0;max-height:calc(100dvh - 32px)}
+.ui-dialog-head,.ui-dialog-foot{flex-shrink:0;min-width:0;gap:var(--ui-gap);padding:12px 16px}
+.ui-dialog-head :is(h2,h3){min-width:0;font-size:var(--ui-title-size);font-weight:600;line-height:18px;overflow-wrap:anywhere}
+.ui-dialog-body{min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px}
+.ui-dialog-foot{flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.ui-dialog-foot>div{min-width:0;max-width:100%;flex-wrap:wrap;gap:var(--ui-gap)}
+.ui-dialog-foot .ui-action:not(.btn-icon){min-width:56px}
+.ui-dialog-body :is(p,input,select){max-width:100%}
+#previewBody{overflow:hidden;padding:24px}
+@media(min-width:640px){#previewBody{padding:28px}}
+@media(max-height:480px){#previewBody{padding:16px}}
+#previewImg{display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain}
+#previewImg.hidden{display:none}
+#crewPickSearch{height:var(--ui-control-h);font-size:var(--ui-font-size);line-height:16px;padding-top:0;padding-bottom:0}
+#personPreviewSub,#personPreviewTitle,#deleteMessage,#deleteNote{overflow-wrap:anywhere}
+#crewPickList [role=option]{min-width:0;text-align:left}
+:is(.sec-menu,.dir-menu-panel,#moreMenu,.dd-panel){max-height:min(260px,calc(100dvh - 32px));overflow-y:auto;overscroll-behavior:contain}
+:is(.sec-menu,.dir-menu-panel,#moreMenu,.dd-panel) button{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:18px}
+.ui-native-control{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+.ui-native-control[type=date]{display:none!important}
+@media(max-width:480px){.crew-view-header :is(.directory-count,.pill){display:inline-flex;max-width:80px;overflow:hidden;text-overflow:ellipsis}}
+@media(min-width:640px){.ui-dialog-head,.ui-dialog-body,.ui-dialog-foot{padding-left:18px;padding-right:18px}}
+@media(max-height:360px){.ui-dialog-head,.ui-dialog-body,.ui-dialog-foot{padding-top:8px;padding-bottom:8px}}
+/* SVG dimensions reserve icon space before and after replacement. */
+svg.lucide,i[data-lucide]{display:inline-block;width:1em;height:1em;vertical-align:-.125em;flex-shrink:0}.nav-icon svg{width:14px;height:14px}.btn-close svg{width:12px;height:12px}.dir-menu-btn svg,.btn-section-menu svg{width:13px;height:13px}#hamburger svg{width:15px;height:15px}p svg.lucide{width:11px;height:11px}
+/* Lightweight boot skeleton independent of CDN availability. */
+#boot-skeleton{position:fixed;inset:0;z-index:9999;display:flex;background:#fafafa;transition:opacity .25s}
+html.app-ready #boot-skeleton{opacity:0;pointer-events:none}
+#boot-skeleton .sk,.sk-bar{display:block;border-radius:6px;background:linear-gradient(90deg,#f4f4f5 25%,#fafafa 37%,#f4f4f5 63%);background-size:400% 100%;animation:shimmer 1.4s ease infinite}
+#boot-skeleton .sk-side{width:var(--sidebar-w);flex:none;background:#fff;border-right:1px solid #e4e4e7;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+#boot-skeleton .sk-main{flex:1;min-width:0;display:flex;flex-direction:column}
+#boot-skeleton .sk-top{height:56px;background:#fff;border-bottom:1px solid #e4e4e7;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px}
+#boot-skeleton .sk-top>.sk{max-width:40%}
+#boot-skeleton .sk-card{margin:20px;background:#fff;border:1px solid #e4e4e7;border-radius:8px;flex:1;display:flex;flex-direction:column;overflow:hidden}
+#boot-skeleton .sk-row{height:26px;margin:6px 16px}.sk-bar{height:12px}
+@keyframes shimmer{from{background-position:100% 50%}to{background-position:0 50%}}
+@media(max-width:899.98px){#boot-skeleton .sk-side{display:none}#boot-skeleton .sk-card{margin:12px}}
+/* Consistent scrollbars, including keyboard-focused scroll regions. */
+:where(.directory-scroll,.table-wrap,.sidebar-scroll,.add-row-modal-body){scrollbar-width:thin;scrollbar-color:#d4d4d8 #fff;scroll-padding:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-height:360px){.schedule-card-head,.add-row-modal-head,.add-row-modal-foot{padding-top:8px;padding-bottom:8px}.overlay{padding:8px}}
+/* html2canvas uses this image for baseline measurement: preserve inline layout. */
+img[src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"]{display:inline!important}
+.schedule-export .section-head{padding-left:0}.directory-export .directory-group-count{color:#fff}
+@media print{html,body{height:auto!important;overflow:visible!important}.sidebar,.sidebar-overlay,.topbar,.overlay,.preview-overlay,.btn-row-del,.btn-section-add,.btn-section-menu,.drag-handle,.card-head-top,.skip-link{display:none!important}.main{height:auto!important;margin-left:0!important;width:100%!important;overflow:visible!important}.content,.table-wrap{overflow:visible!important;padding:0!important}.card{box-shadow:none!important;border-radius:0!important}td{border-color:#000!important}}
+
+/* Keep compact field wrappers shrinkable; borders are included in fixed heights.
+   Do not suppress overflow on table regions, long menus, or dialog bodies. */
+:where(.crew-toolbar-search,.meta-input-wrap,.group-item-row,.ta-grid,.ui-dialog-head,.ui-dialog-foot,.av-time-lbl){min-width:0}
+:where(.ui-dialog-head,.ui-dialog-foot){overflow:visible}
+@media(forced-colors:active){
+  :root{--ui-focus:Highlight}
+  :is(.bg-brand,.bg-danger,.bg-blue-600,.bg-red-600,.bg-gray-900,.bg-red-700,.bg-success,.primary,.danger,.skip-link,.btn-move-done){--ui-focus:Highlight}
+  #scheduleSearchLabel:focus-within{outline:1px solid Highlight;outline-offset:-1px}
+  .av-input:checked+.av-opt{--ui-focus:Highlight}
+}
+
+.ui-calendar-today{text-decoration:underline;text-underline-offset:3px}
+/* ===== Selected state: an outline, never a filled block =====
+   A solid fill made the date unreadable on the darker themes and fought the app's ink
+   palette, so the chosen day (and every selected list option) is drawn as a ring
+   instead. One rule covers the calendar day, the shared listbox/menu options and the
+   crew picker, so no popup can be styled differently. */
+.ui-cal-day[aria-current="date"],
+.ui-cal-day.is-selected{
+  background:transparent!important;
+  color:#18181b!important;
+  box-shadow:inset 0 0 0 1px #a1a1aa;
+  font-weight:600;
+}
+.ui-cal-day[aria-current="date"]:hover,.ui-cal-day.is-selected:hover{
+  background:#f4f4f5!important;
+  box-shadow:inset 0 0 0 1px #71717a;
+}
+:is(#uiPanel,.sec-menu,.dir-menu-panel,#moreMenu,#crewPickList,.ui-listbox,.ta-grid [role="listbox"]) [aria-selected="true"]{
+  background:transparent!important;
+  color:#18181b!important;
+  box-shadow:inset 0 0 0 1px #a1a1aa;
+  font-weight:600;
+}
+#taOverlay .ui-listbox [aria-selected="true"],
+.ta-grid [role="listbox"] [aria-selected="true"]{
+  box-shadow:inset 0 0 0 1px #71717a;
+}
+.ui-listbox [aria-selected="true"]::after,
+.ta-grid [role="listbox"] [aria-selected="true"]::after{
+  content:"";
+  width:12px;
+  height:12px;
+  flex-shrink:0;
+  background:no-repeat center/12px 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2318181b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
+}
+@media(forced-colors:active){
+  .ui-cal-day[aria-current="date"],.ui-cal-day.is-selected,
+  :is(#uiPanel,.sec-menu,.dir-menu-panel,#moreMenu,#crewPickList,.ui-listbox,.ta-grid [role="listbox"]) [aria-selected="true"]{box-shadow:inset 0 0 0 2px Highlight;}
+}
+
+/* ===== Request Off: header indicator + "Not Available at this time" modal =====
+   The main schedule layout is untouched: the indicator lives in the schedule
+   header, and the crew list only appears in a dialog. Names are the only data
+   shown — never a date, count per person or tooltip about someone's request. */
+.btn-request-off{position:relative;color:#52525b}
+.btn-request-off:hover{color:#3f3f46}
+.ro-badge-count{position:absolute;top:-5px;right:-5px;display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ea580c;color:#fff;font-size:10px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.ro-badge-count[hidden]{display:none}
+.btn-request-off.has-ro{color:#c2410c;border-color:#fdba74;background:#fff7ed}
+.btn-request-off.has-ro:hover{background:#ffedd5}
+.ro-item{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border-radius:6px}
+.ro-item+.ro-item{border-top:1px solid #f4f4f5}
+.ro-item .ro-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#ea580c}
+.ro-item .ro-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:20px;color:#18181b}
+.ro-item .ro-group{flex:none;font-size:11px;font-weight:700;letter-spacing:.03em;line-height:16px;color:#71717a}
+.ro-item .ro-badge{flex:none;padding:1px 6px;border:1px solid #fdba74;border-radius:4px;background:#ffedd5;color:#9a3412;font-size:10px;font-weight:700;letter-spacing:.03em;line-height:16px;text-transform:uppercase}
+.ro-manage-fields{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.ro-manage-field{min-width:130px;flex:1}
+.ro-manage-crew-wrap{min-width:160px;flex:1.4}
+.ro-manage-btn-wrap{flex:none}
+.ro-manage-select{height:var(--ui-control-h);width:100%;border:1px solid #e4e4e7;border-radius:5px;background:#fff;padding:0 8px;font-size:var(--ui-font-size);color:#18181b}
+.ro-remove-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;height:var(--ui-micro-h);padding:0 8px;border:1px solid #fecaca;border-radius:4px;background:#fff;color:#b91c1c;font-size:11px;font-weight:600;cursor:pointer;transition:background .15s}
+.ro-remove-btn:hover{background:#fef2f2}
+.ro-date-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px}
+.ro-date-item+.ro-date-item{border-top:1px solid #f4f4f5}
+.ro-date-main{display:flex;align-items:center;gap:8px;min-width:0}
+.ro-date-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#ea580c}
+.ro-date-text{font-size:13px;font-weight:600;color:#18181b}
+.ro-date-sub{font-size:11px;color:#71717a}
+.tracking-ro{cursor:pointer}
+.tracking-person-cell-ro:hover{background:#fff7ed}
+.ro-empty{display:flex;flex-direction:column;gap:4px;padding:20px 14px;text-align:center;font-size:13px;line-height:20px;color:#52525b}
+.ro-empty strong{font-size:13px;font-weight:600;color:#18181b}
+@media(max-width:480px){.ro-item{padding:7px 8px}.ro-item .ro-name{font-size:13px}.ro-item .ro-group{display:none}}
+@media(forced-colors:active){.ro-badge-count{background:Highlight;color:HighlightText}.ro-item .ro-dot{background:Highlight}}
+@media print{.btn-request-off{display:none!important}}
+
+
+/* A plotted person whose row still violates a rule (section limit, TA mismatch or
+   a filed Request Off) keeps a 3px left border indicator; the row title lists every reason. */
+.schedule-table .crew-name.has-warning{box-shadow:inset 3px 0 0 #ea580c}
+@media(forced-colors:active){.schedule-table .crew-name.has-warning{box-shadow:none;border-left:3px solid Highlight}}
+
+/* Day cards: the legend floats inside the card (so it no longer sits on the rounded
+   border), and the five shift buttons use one stacked 3-row layout:
+   row 1 = Open / Mid / Close (three equal columns),
+   row 2 = Specify time (full width),
+   row 3 = Rest / Not Available (full width).
+   Every button shares one height, border radius and padding. */
+/* !important: the dialog markup carries Tailwind padding/grid utilities on the fieldset. */
+.av-day{margin:0 0 12px!important;padding:14px 12px 12px!important;border:1px solid var(--ui-border);border-radius:8px;position:relative;min-width:0}
+.av-day legend{float:left;width:100%;margin:0 0 10px;padding:1px 0 0;font-size:12px;font-weight:600;line-height:16px}
+.av-day .av-opts{clear:both;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
+.av-day .av-opts>label.av-opt{width:auto;min-width:0;margin:0}
+.av-day .av-opts>label.av-opt.av-wide{grid-column:1/-1;width:auto}
+.av-day .av-opts.av-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.av-day .av-opts.av-grid-2>label.av-opt.av-wide{grid-column:1/-1}
+
+/* Tracking: same roster card shell as the Crew Directory, with static tracking columns. */
+#trackingCard .directory-search{max-width:240px}
+#trackingCard .directory-table{width:100%;max-width:none}
+#trackingCard .directory-table thead th{white-space:nowrap}
+#trackingCard .directory-person td{white-space:nowrap}
+#trackingCard .tracking-num{text-align:right;font-variant-numeric:tabular-nums;color:#3f3f46}
+/* A Tracking row is a button: it opens the last-rest-day dialog. */
+#trackingCard tr.tracking-clickable{cursor:pointer}
+#trackingCard tr.tracking-clickable:hover td{background:#f4f4f5}
+#trackingCard tr.tracking-clickable:focus-visible{outline:1.5px solid #a1a1aa;outline-offset:-2px}
+#trackingCard td.tracking-num{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-decoration-color:#a1a1aa}
+#trackingCard tr.tracking-clickable:hover td.tracking-num{text-decoration-color:#3f3f46}
+/* The 7th consecutive duty day is a warning, never a block: the count turns amber. */
+#trackingCard tr.tracking-over7 td.tracking-num{color:#b45309;font-weight:600}
+/* The rest-day dialog's date field. */
+/* The Rest Day field is wrapped by the custom calendar: the picker button is what is
+   seen, so only the width constraint belongs here. */
+.rest-date-input,.rest-date-input+.ui-field-wrap{max-width:100%}
+#trackingCard .tracking-ro{color:#3f3f46;font-variant-numeric:tabular-nums;white-space:nowrap}
+#trackingCard .directory-table thead th:nth-child(n+2):not(:last-child){text-align:right}
+#trackingCard .directory-table thead th:last-child{text-align:left}
+#trackingCard .directory-count{height:var(--ui-control-h);min-width:72px}
+@media(max-width:480px){#trackingCard .directory-count{max-width:96px}}
+
+/* ===== table performance / crispness pass =====
+   Scroll containers: keep scrolling inside the table region, isolate it from the
+   page, and give browsers a stable layer so horizontal drags do not jitter. */
+:is(.directory-scroll,.table-wrap){
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  contain:layout paint style;
+  scroll-behavior:auto;
+}
+.table-wrap{overflow-x:auto;overflow-y:auto}
+/* Sticky headers: paint the row's own background over scrolling cells (the
+   border-collapse "see-through" artifact), keep a clean stacking order under the
+   card head, and stop the 1px shimmer when scrolling stops. */
+.schedule-table tr.row-colheader>td,
+.directory-table thead th{
+  position:sticky;
+  top:0;
+  background-clip:padding-box;
+  will-change:transform;
+}
+.schedule-table tr.row-colheader>td{z-index:6;top:-1px}
+.directory-table thead th{z-index:6;top:-1px}
+/* The sticky first column must sit under the header but above body cells. */
+#tbl td:first-child{z-index:3}
+#tbl thead th:first-child{z-index:8}
+/* Role-group banners stay crisp while rows scroll under them. */
+.directory-table .directory-group th{background-clip:padding-box}
+/* Cards clip instead of leaking sticky paint outside the rounded frame. */
+:is(#tableCard,#directoryCard,#schedulerCard,#trackingCard){contains:paint}
+/* Name cells and numeric tracking cells never reflow mid-scroll. */
+.directory-table td,.schedule-table td{overflow-wrap:normal}
+
+/* Section and info rows stay flat against a scrolling table: a transform-free
+   paint order keeps the blue bands and meta rows from smearing under the header. */
+.schedule-table tr.row-section>td,.schedule-table tr.row-info>td{background-clip:padding-box}
+/* Horizontal scroll containers announce their own scrolling, not the page's. */
+:is(.directory-scroll,.table-wrap){touch-action:pan-x pan-y}
+
+/* ===== Identity column widths: same fixed logic as TA of Crew =====
+   TA of Crew pins its first three columns to 116 / 155 / 155 px. The Crew Directory
+   and Tracking use those exact widths as their minimum, so a nickname, first name and
+   last name sit at the same x on all three tables and start identically. The widths are
+   constants (never measured from the live DOM), so they cannot grow on resize, and the
+   columns then share the extra width so a wide screen has no empty band on the right. */
+/* Tracking: Group / Duty Count / RO-Absence share what is left after the fixed three,
+   so their headings never truncate and the table needs no sideways scroll. */
+#trackingCard #trackingTable{width:100%;min-width:0;max-width:none}
+
+/* ===== Schedule Range Bar & Day Switcher ===== */
+.ui-dialog-body .ui-date-button{height:var(--ui-control-h);border:1px solid #e4e4e7;background:#fff;padding:0 10px;border-radius:6px}
+.ui-dialog-body .ui-date-button:hover{background:#fafafa;border-color:#d4d4d8}
+#rangeDays{height:var(--ui-control-h)}
+.schedule-range-bar{min-width:0}
+.schedule-range-left{min-width:0;flex-wrap:nowrap}
+.schedule-day-pager{min-width:0;max-width:100%;flex-wrap:nowrap}
+.schedule-day-strip{--day-cols:4;--pill-w:72px;--pill-gap:5px;display:grid;grid-template-columns:repeat(var(--day-cols),minmax(0,1fr));gap:var(--pill-gap);width:calc(var(--day-cols) * var(--pill-w) + (var(--day-cols) - 1) * var(--pill-gap));max-width:100%;flex:none;overflow:visible}
+.schedule-day-strip.is-empty{display:flex;align-items:center;gap:6px;width:auto;flex:1}
+.day-nav-btn{display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--ui-control-h);height:var(--ui-control-h);padding:0;border-radius:5px;border:1px solid #e4e4e7;background:#fff;color:#3f3f46;font-size:11.5px;font-weight:500;line-height:1;white-space:nowrap;transition:background-color .12s,border-color .12s,color .12s}
+.day-nav-btn:hover:not(:disabled){background:#f4f4f5;border-color:#d4d4d8}
+.day-nav-btn:disabled{opacity:.4;cursor:not-allowed}
+.day-nav-btn[hidden],.day-page-info[hidden]{display:none!important}
+.day-nav-btn svg{width:13px;height:13px;flex-shrink:0}
+.day-page-info{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+.day-pill{display:inline-flex;min-width:0;width:100%;align-items:center;justify-content:center;gap:3px;height:var(--ui-control-h);padding:0 5px;border-radius:5px;border:1px solid #e4e4e7;background:#fff;color:#3f3f46;font-size:11.5px;font-weight:500;line-height:1;white-space:nowrap;transition:background-color .12s,border-color .12s,color .12s}
+.day-pill:hover{background:#f4f4f5;border-color:#d4d4d8}
+.day-pill svg{width:11px;height:11px;flex-shrink:0}
+.day-pill.is-done{color:#18181b;border-color:#e4e4e7;background:#fff}
+.day-pill.is-done .day-pill-ic{color:#15803d}
+.day-pill.is-locked{background:#f4f4f5;color:#71717a;border-color:#e4e4e7;cursor:not-allowed;opacity:.85}
+.day-pill.is-locked:hover{background:#f4f4f5}
+.day-pill.is-active{background:#fff!important;color:#18181b!important;border-color:#71717a;box-shadow:none;font-weight:600}
+#btnScheduleRange,#btnSameCrew,#btnCopyReport,#btnSyncRestDays,#btnSaveSchedule,#btnTrackingSyncRestDays,#btnAddEvent,#btnAddEventOnDate{height:var(--ui-control-h);padding:0 8px;border-radius:5px;font-size:11.5px;line-height:1}
+#btnSameCrew.has-groups{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
+#btnSameCrew.has-groups:hover{background:#dbeafe}
+.day-pill.is-same-crew{border-color:#93c5fd}
+.day-pill.is-same-crew.is-active{border-color:#2563eb!important}
+.same-crew-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:var(--ui-control-h);padding:0 8px;border-radius:5px;border:1px solid #e4e4e7;background:#fff;color:#18181b;font-size:11.5px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s}
+.same-crew-chip:hover:not(:disabled){background:#f4f4f5;border-color:#d4d4d8}
+.same-crew-chip.is-selected{background:#18181b;border-color:#18181b;color:#fff;font-weight:600}
+.same-crew-chip.is-base{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600}
+.same-crew-chip:disabled{opacity:.42;cursor:not-allowed;background:#f4f4f5}
+.same-crew-group-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;font-size:12px;color:#1e3a8a}
+.same-crew-group-card button{height:var(--ui-micro-h);padding:0 7px;border-radius:4px;font-size:11px;line-height:1}
+.streak-pill{display:inline-flex;align-items:center;gap:3px;shrink:0;border-radius:3px;padding:1px 6px;font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap;background:#f4f4f5;color:#52525b}
+.streak-pill.is-7th{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+@media(max-width:640px){
+  .schedule-range-bar{padding-left:16px;padding-right:16px}
+  .schedule-range-left{flex-basis:100%}
+  .schedule-range-right{width:100%;justify-content:flex-end}
+}
+.schedule-range-bar.is-compact .schedule-range-left{flex-basis:100%}
+.schedule-range-bar.is-compact .schedule-range-right{width:100%;justify-content:flex-end}
+#btnScheduleRange svg,#btnSameCrew svg,#btnSyncRestDays svg,#btnTrackingSyncRestDays svg,#btnCopyReport svg,#btnSaveSchedule svg{width:13px;height:13px;flex-shrink:0}
+:is(#saveChoiceOverlay,#reportOverlay){position:fixed;inset:0;z-index:105;align-items:center;justify-content:center;padding:16px}
+:is(#saveChoiceOverlay,#reportOverlay) .ui-dialog-panel{display:flex;flex-direction:column;width:100%;max-width:440px;background:#fff;border:1px solid #e4e4e7;border-radius:8px;box-shadow:0 10px 30px rgb(0 0 0 / .16);overflow:hidden}
+#reportOverlay .ui-dialog-panel{max-width:500px}
+:is(#saveChoiceOverlay,#reportOverlay) .ui-dialog-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f4f4f5}
+:is(#saveChoiceOverlay,#reportOverlay) .ui-dialog-body{display:flex;flex-direction:column;gap:10px}
+:is(#saveChoiceOverlay,#reportOverlay) .ui-dialog-foot{display:flex;justify-content:flex-end;background:#fafafa;border-top:1px solid #f4f4f5}
+.save-choice-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:12px 14px;border:1px solid #e4e4e7;border-radius:8px;background:#fff;color:#18181b;text-align:left;transition:background-color .12s,border-color .12s}
+.save-choice-btn:hover:not(:disabled){background:#f4f4f5;border-color:#d4d4d8}
+.save-choice-btn.is-primary{background:#18181b;border-color:#18181b;color:#fff;--ui-focus:#fff}
+.save-choice-btn.is-primary:hover:not(:disabled){background:#27272a}
+.save-choice-btn:disabled{opacity:.45;cursor:not-allowed}
+.save-choice-title{font-size:13px;font-weight:600;line-height:1.35}
+.save-choice-desc{font-size:12px;line-height:1.4;color:#52525b}
+.save-choice-btn.is-primary .save-choice-desc{color:#d4d4d8}
+@media(max-width:600px){
+  .schedule-range-left{gap:6px}
+  #btnScheduleRange,#btnSameCrew,#btnSyncRestDays,#btnTrackingSyncRestDays,#btnCopyReport,#btnSaveSchedule{padding:0 8px;gap:4px;font-size:11px}
+  .schedule-day-pager{flex:1 1 0%;min-width:0;gap:4px}
+  .schedule-day-strip{--pill-w:60px;--pill-gap:4px;flex:0 1 auto;width:calc(var(--day-cols) * var(--pill-w) + (var(--day-cols) - 1) * var(--pill-gap))}
+  .day-nav-btn{width:var(--ui-control-h)}
+  .day-page-info{min-width:22px;font-size:11px}
+  .day-pill{padding:0 3px;gap:2px;font-size:11px}
+  .day-pill svg{width:10px;height:10px}
+}
+
+/* ===== Manager Events Calendar & Schedule Events Indicator ===== */
+.btn-schedule-events{position:relative;color:#52525b}
+.btn-schedule-events:hover{color:#3f3f46}
+.ev-badge-count{position:absolute;top:-5px;right:-5px;display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#2563eb;color:#fff;font-size:10px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #fff;pointer-events:none}
+.ev-badge-count[hidden]{display:none}
+.btn-schedule-events.has-events{color:#1d4ed8;border-color:#93c5fd;background:#eff6ff}
+.btn-schedule-events.has-events:hover{background:#dbeafe}
+@media print{.btn-schedule-events{display:none!important}}
+
+#eventsCard .directory-search{max-width:240px}
+#btnAddEvent svg,#btnAddEventOnDate svg{width:13px;height:13px;flex-shrink:0}
+.events-workspace{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0}
+.events-cal-panel{display:flex;flex-direction:column;gap:12px;padding:16px;border-right:1px solid #e4e4e7;background:#fafafa}
+.events-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:320px;margin-inline:auto}
+.events-cal-month-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.events-cal-month{font-size:14px;font-weight:600;color:#18181b;white-space:nowrap}
+.events-today-btn{height:var(--ui-micro-h);padding:0 8px;border:1px solid #e4e4e7;border-radius:4px;background:#fff;color:#3f3f46;font-size:11px;font-weight:600;transition:background-color .12s,border-color .12s}
+.events-today-btn:hover{background:#f4f4f5;border-color:#d4d4d8}
+.events-cal-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;max-width:320px;margin-inline:auto;text-align:center;font-size:11px;font-weight:600;color:#71717a}
+.events-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;max-width:320px;margin-inline:auto}
+.ev-cal-pad{width:100%;aspect-ratio:1 / 1}
+.ev-cal-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;aspect-ratio:1 / 1;height:auto;padding:2px;border:1px solid transparent;border-radius:6px;background:#fff;color:#18181b;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;transition:background-color .12s,border-color .12s,color .12s}
+.ev-cal-day:hover{background:#f4f4f5;border-color:#d4d4d8}
+.ev-cal-day.is-past-day{color:#71717a;background:#fff}
+.ev-cal-day.has-upcoming{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:700}
+.ev-cal-day.has-upcoming:hover{background:#dbeafe;border-color:#60a5fa}
+.ev-cal-day.has-past{background:#f4f4f5;border-color:#e4e4e7;color:#52525b;font-weight:600}
+.ev-cal-day.is-today .ev-cal-num{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.ev-cal-day.is-selected{border-color:#18181b!important;box-shadow:inset 0 0 0 1px #18181b}
+.ev-cal-day.is-selected:not(.has-upcoming):not(.has-past){background:#f4f4f5}
+.ev-cal-dot{display:inline-block;width:5px;height:5px;border-radius:999px;background:currentColor;opacity:.85}
+.ev-cal-badge{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:13px;padding:0 3px;border-radius:999px;background:#2563eb;color:#fff;font-size:9px;font-weight:700;line-height:1}
+.events-cal-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;width:100%;max-width:320px;margin-inline:auto;padding-top:4px;font-size:11px;color:#52525b}
+.ev-leg-item{display:inline-flex;align-items:center;gap:5px}
+.ev-leg-swatch{width:10px;height:10px;border-radius:3px;border:1px solid #d4d4d8;background:#fff}
+.ev-leg-swatch.is-upcoming{background:#eff6ff;border-color:#2563eb}
+.ev-leg-swatch.is-today{background:#fff;border-color:#18181b;box-shadow:inset 0 -2px 0 #18181b}
+.ev-leg-swatch.is-selected{background:#f4f4f5;border-color:#18181b;box-shadow:inset 0 0 0 1px #18181b}
+.events-selected-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:320px;margin:auto auto 0;padding:10px 12px;border:1px solid #e4e4e7;border-radius:6px;background:#fff}
+.events-selected-label{font-size:12px;font-weight:600;color:#18181b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.events-selected-sub{font-size:11px;color:#52525b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.events-list-panel{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff}
+.events-list-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #e4e4e7;background:#fff}
+.events-filter-tabs{display:inline-flex;align-items:center;gap:2px;height:var(--ui-control-h);padding:2px;border:1px solid #e4e4e7;border-radius:5px;background:#fafafa}
+.ev-filter-tab{height:20px;padding:0 8px;border:0;border-radius:3px;background:transparent;color:#52525b;font-size:11.5px;font-weight:500;white-space:nowrap;transition:background-color .12s,color .12s}
+.ev-filter-tab:hover{color:#18181b}
+.ev-filter-tab.is-active{background:#fff;color:#18181b;font-weight:600;box-shadow:0 1px 2px #0000000f}
+.ev-filter-tab[hidden]{display:none}
+.events-list-summary{font-size:12px;color:#52525b;font-variant-numeric:tabular-nums}
+.events-list-scroll{flex:1;min-height:0;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+
+.ev-card{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #e4e4e7;border-radius:8px;background:#fff;transition:border-color .12s,background-color .12s}
+.ev-card:hover{border-color:#d4d4d8;background:#fafafa}
+.ev-card.is-selected-day{border-color:#93c5fd;background:#f8fbff}
+.ev-date-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border:1px solid #e4e4e7;border-radius:6px;background:#fafafa;color:#18181b}
+.ev-card.is-upcoming .ev-date-box{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
+.ev-date-mon{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.1}
+.ev-date-day{font-size:16px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.ev-card-main{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.ev-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ev-card-title{font-size:14px;font-weight:600;color:#18181b;line-height:1.35;overflow-wrap:anywhere}
+.ev-rel-pill{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;border:1px solid #e4e4e7;background:#f4f4f5;color:#52525b}
+.ev-rel-pill.is-today{border-color:#fdba74;background:#fff7ed;color:#c2410c}
+.ev-rel-pill.is-tomorrow{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
+.ev-rel-pill.is-soon{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
+.ev-card-date{font-size:12px;color:#52525b}
+.ev-card-plan{display:inline-flex;align-items:center;align-self:flex-start;margin-top:2px;padding:2px 8px;border:1px solid #bfdbfe;border-radius:4px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.ev-card-notes{font-size:12px;color:#3f3f46;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.ev-card-actions{display:flex;flex:none;align-items:center;gap:4px}
+.ev-act-btn{display:inline-flex;align-items:center;justify-content:center;width:var(--ui-micro-h);height:var(--ui-micro-h);border:1px solid transparent;border-radius:5px;background:transparent;color:#52525b;transition:background-color .12s,color .12s,border-color .12s}
+.ev-act-btn:hover{background:#f4f4f5;border-color:#e4e4e7;color:#18181b}
+.ev-act-btn.is-del:hover{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.ev-act-btn svg{width:12px;height:12px}
+.ev-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:32px 16px;text-align:center;color:#52525b;font-size:13px;border:1px dashed #e4e4e7;border-radius:8px;background:#fafafa}
+.ev-empty strong{font-size:13px;font-weight:600;color:#18181b}
+
+@media(max-width:899.98px){
+  .events-workspace{display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .events-cal-panel{flex:none;min-height:auto;border-right:0;border-bottom:1px solid #e4e4e7}
+  .events-list-panel{flex:1 0 auto;min-height:auto}
+  .events-list-scroll{overflow-y:visible}
+}
+@media(min-width:640px){
+  .events-cal-panel{padding:18px 20px}
+  .events-list-head,.events-list-scroll{padding-left:20px;padding-right:20px}
+}
+
+/* Crew Time Availability 1:1 square image export */
+.crew-pick-export{font-family:Inter,system-ui,-apple-system,sans-serif;color:#18181b;background:#fff;padding:18px 20px}
+.crew-pick-export-head{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #e4e4e7}
+.crew-pick-export-title{font-size:15px;font-weight:700;line-height:20px;color:#18181b}
+.crew-pick-export-sub{margin-top:2px;font-size:12px;line-height:18px;color:#52525b}
+.crew-pick-export-grid{display:grid;grid-template-columns:1fr;gap:4px 16px;align-items:start}
+.crew-pick-export-grid.is-two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+.crew-pick-export-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.crew-pick-export-grp{padding:8px 8px 2px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#52525b}
+.crew-pick-export-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:4px;background:#fff}
+.crew-pick-export-row.is-unavail{background:#fef2f2}
+.crew-pick-export-row.is-ro{background:#fff7ed}
+.crew-pick-export-dot{width:10px;height:10px;border-radius:999px;flex-shrink:0}
+.crew-pick-export-name{flex:1 0 auto;min-width:72px;font-size:14px;font-weight:600;color:#18181b;white-space:nowrap}
+.crew-pick-export-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.crew-pick-export-role{font-size:11px;font-weight:700;letter-spacing:.03em;color:#52525b;flex-shrink:0}
+.crew-pick-export-station{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;background:#eef2ff;border:1px solid #e0e7ff;font-size:10px;font-weight:700;letter-spacing:.02em;color:#3730a3;flex-shrink:0;white-space:nowrap}
+.crew-pick-export-day{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;background:#f4f4f5;font-size:11px;font-weight:600;color:#3f3f46;flex-shrink:0;white-space:nowrap}
+.crew-pick-export-day.is-7th{background:#fef3c7;border:1px solid #fcd34d;color:#b45309}
+.crew-pick-export-time{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:11px;font-weight:700;color:#047857;flex-shrink:0;white-space:nowrap}
+.crew-pick-export-reason{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#dc2626;flex-shrink:0;white-space:nowrap}
+.crew-pick-export-reason.is-ro{color:#c2410c}
+.crew-pick-export-assigned{display:inline-flex;align-items:center;padding:1px 6px;border-radius:3px;background:#fef3c7;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#92400e;flex-shrink:0;white-space:nowrap}
+
+/* Full-detail spreadsheet image export (v1.0.2 single-line crisp print borders) */
+.full-sched-export{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;padding:12px 14px;width:1766px;box-sizing:border-box;font-size:10px;line-height:1.2;-webkit-font-smoothing:antialiased}
+.full-sched-layout{display:flex;align-items:flex-start;gap:10px}
+.full-sched-tbl{border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff}
+.full-sched-tbl th,.full-sched-tbl td{border-top:none;border-left:none;border-right:1px solid #222;border-bottom:1px solid #222;padding:1px 4px;height:16px;box-sizing:border-box;white-space:nowrap;overflow:hidden;vertical-align:middle;font-size:10px;color:#000}
+.full-sched-tbl td.no-b{border:none !important;background:transparent !important}
+.full-sched-tbl td.no-b.bt{border-top:1px solid #222 !important}
+.full-sched-tbl td.no-b.bb{border-bottom:1px solid #222 !important}
+.full-sched-tbl td.no-b.bl{border-left:1px solid #222 !important}
+.full-sched-tbl td.no-b.br{border-right:1px solid #222 !important}
+.full-sched-tbl td.bt{border-top:1px solid #222 !important}
+.full-sched-tbl td.bb{border-bottom:1px solid #222 !important}
+.full-sched-tbl td.bl{border-left:1px solid #222 !important}
+.full-sched-tbl td.br{border-right:1px solid #222 !important}
+.full-sched-tbl .c-yel{background:#ffff00}
+.full-sched-tbl .c-pnk{background:#ff8080}
+.full-sched-tbl .c-grn{background:#008000;color:#fff}
+.full-sched-tbl .c-cyn{background:#00b0f0;font-weight:700}
+.full-sched-tbl .c-org{background:#ff6600;font-weight:700}
+.full-sched-tbl .c-blu{background:#9bc2e6;font-weight:700}
+.full-sched-tbl .c-gry{background:#969696;font-weight:700}
+.full-sched-tbl .c-row{background:#ececec}
+.full-sched-tbl .t-bold{font-weight:700}
+.full-sched-tbl .t-italic{font-style:italic}
+.full-sched-tbl .t-red{color:#c92a2a}
+.full-sched-tbl .t-role-red{color:#b91c1c}
+.full-sched-tbl .a-l{text-align:left}
+.full-sched-tbl .a-c{text-align:center}
+.full-sched-tbl .a-r{text-align:right}
+.full-sched-side{width:416px;flex-shrink:0;display:flex;flex-direction:column;gap:14px;padding-top:18px}
+.full-sched-side-mid{display:flex;align-items:flex-start;gap:12px}
+.full-sched-side-col{display:flex;flex-direction:column;gap:18px}
+.full-sched-title{font-size:11px;font-weight:700;font-style:italic;text-align:center;color:#000}
+
+/* Daily Schedule — Sub-section tabs & Targets/Hourly GC pane */
+.sidebar .nav-btn{display:flex;width:100%}
+.nav-sub-btn{position:relative}
+.nav-sub-btn.active{background:#eff6ff;color:#1d4ed8}
+.nav-sub-btn.active .nav-icon{color:#1d4ed8}
+.schedule-head-title-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.schedule-subtabs{display:inline-flex;align-items:center;gap:2px;height:var(--ui-control-h);padding:2px;border-radius:5px;border:1px solid #e4e4e7;background:#fafafa;flex-shrink:0}
+.schedule-subtab{height:20px;padding:0 8px;border:0;border-radius:3px;background:transparent;font-size:11.5px;font-weight:500;color:#52525b;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.schedule-subtab:hover{color:#18181b}
+.schedule-subtab.is-active{background:#fff;color:#18181b;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.schedule-targets-pane{padding:14px 18px;background:#fff;font-size:12px}
+.schedule-targets-pane[hidden],#scheduleGridPane[hidden]{display:none}
+.targets-pane-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #e2e8f0}
+.targets-pane-title-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.targets-pane-title{font-size:13.5px;font-weight:700;color:#0f172a;margin:0}
+.targets-active-day-badge{display:inline-flex;align-items:center;height:var(--ui-micro-h);padding:0 8px;border-radius:999px;border:1px solid #dbeafe;background:#eff6ff;font-size:11px;font-weight:600;color:#1d4ed8;white-space:nowrap}
+.targets-pane-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.targets-ns-field{display:inline-flex;align-items:center;gap:6px;height:var(--ui-control-h);border:1px solid #e4e4e7;border-radius:5px;background:#fff;padding:0 8px;font-size:11.5px}
+.targets-ns-field:focus-within{border-color:#2b6cb0;box-shadow:0 0 0 2px rgba(43,108,176,.12)}
+.targets-ns-input{width:108px;border:0;background:transparent;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#0f172a;outline:none}
+.targets-ns-input::-webkit-outer-spin-button,.targets-ns-input::-webkit-inner-spin-button,
+.gc-hour-input::-webkit-outer-spin-button,.gc-hour-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.targets-ns-input,.gc-hour-input{-moz-appearance:textfield}
+.targets-hourly-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+#btnClearHourlyGc{display:inline-flex;align-items:center;gap:4px;height:var(--ui-control-h);border:1px solid #e4e4e7;border-radius:5px;background:#fff;padding:0 8px;font-size:11.5px;font-weight:500;color:#18181b;cursor:pointer}
+#btnClearHourlyGc:hover{background:#f4f4f5}
+.targets-kpis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.targets-kpi{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;min-width:0}
+.targets-kpi-label{font-size:11px;font-weight:600;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.targets-kpi-label small{font-weight:500;color:#94a3b8}
+.targets-kpi-val{font-size:14px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;line-height:1.3}
+.targets-hourly-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:8px}
+.gc-hour-cell{display:flex;flex-direction:column;border:1px solid #dbe2ea;border-radius:6px;background:#fff;overflow:hidden;min-width:0}
+.gc-hour-cell:focus-within{border-color:#2b6cb0;box-shadow:0 0 0 2px rgba(43,108,176,.12)}
+.gc-hour-lbl{font-size:10px;font-weight:700;text-align:center;padding:3px 2px;line-height:1.2;color:#0f172a;border-bottom:1px solid #e2e8f0;background:#e0f2fe}
+.gc-hour-lbl.is-peak{background:#ffedd5;color:#9a3412}
+.gc-hour-input{width:100%;height:30px;border:0;background:transparent;text-align:center;font-size:13px;font-weight:600;color:#0f172a;font-variant-numeric:tabular-nums;padding:0 2px;outline:none}
+.gc-hour-input::placeholder{color:#cbd5e1;font-weight:400}
+.gc-hour-gcpch{font-size:10px;line-height:1.3;text-align:center;padding:2px 2px;background:#fefce8;color:#713f12;border-top:1px solid #f1f5f9;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width: 1120px){
+  .targets-kpis-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .targets-hourly-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media (max-width: 720px){
+  .targets-kpis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .targets-hourly-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
