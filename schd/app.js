@@ -3656,11 +3656,12 @@
     function buildFullScheduleGridModel() {
       recomputeHours();
       var HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-      var COL_WIDTHS = [114, 158, 72, 50, 36, 38];
-      for (var hc = 0; hc < 24; hc++) COL_WIDTHS.push(36);
-      // Col 30 (AE): 20px gap, Col 31 (AF): 144px label, Col 32 (AG): 116px value/CALL-IN, Col 33 (AH): 16px gap, Col 34 (AI): 186px Meal/Sign
-      COL_WIDTHS.push(20, 144, 116, 16, 186);
-      var COL_COUNT = COL_WIDTHS.length; // 35
+      // Exact Excel column widths (A=33, B=41, C=21, D=22, E=12, F=9, G-AD=11, AE=41, AF=35, AG=4 spacer, AH=57)
+      var COL_WCH = [33, 41, 21, 22, 12, 9];
+      for (var hc = 0; hc < 24; hc++) COL_WCH.push(11);
+      COL_WCH.push(41, 35, 4, 57);
+      var COL_WIDTHS = COL_WCH.map(function (w) { return Math.round(w * 4); });
+      var COL_COUNT = COL_WCH.length; // 34 (A..AH)
 
       var rows = [];
       var merges = [];
@@ -3829,67 +3830,68 @@
       var aveCheckDisplay = m.aveCheck !== null ? fmtPhp(m.aveCheck) : '#DIV/0!';
       var projLaborPctDisplay = m.projLaborPct !== null ? (m.projLaborPct.toFixed(2) + '%') : '0.00%';
 
-      // Targets (Rows 2..4 in AF=31, AG=32)
-      setCell(2, 31, { value: 'Target NS:', bold: true, align: 'right', padRight: 6 });
-      setCell(2, 32, { value: targetNsDisplay, fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
-      setCell(3, 31, { value: 'Target GS:', bold: true, align: 'right', padRight: 6 });
-      setCell(3, 32, { value: targetGsDisplay, fillCls: 'c-pnk', bold: true, align: 'right', boxed: true });
-      setCell(4, 31, { value: 'Target GC:', bold: true, align: 'right', padRight: 6 });
-      setCell(4, 32, { value: targetGcDisplay, fillCls: 'c-pnk', bold: true, align: 'right', boxed: true });
+      // Targets (Rows 2..4 in AE=30, AF=31)
+      setCell(2, 30, { value: 'Target NS:', bold: true, align: 'right', padRight: 6 });
+      setCell(2, 31, { value: targetNsDisplay, fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
+      setCell(3, 30, { value: 'Target GS:', bold: true, align: 'right', padRight: 6 });
+      setCell(3, 31, { value: targetGsDisplay, fillCls: 'c-pnk', bold: true, align: 'right', boxed: true });
+      setCell(4, 30, { value: 'Target GC:', bold: true, align: 'right', padRight: 6 });
+      setCell(4, 31, { value: targetGcDisplay, fillCls: 'c-pnk', bold: true, align: 'right', boxed: true });
 
-      // Metrics (Rows 6..19 in AF=31, AG=32)
-      setCell(6, 31, { value: 'AVE. CHECK', bold: true, align: 'left' });
-      setCell(6, 32, { value: aveCheckDisplay, fillCls: 'c-yel', bold: true, align: 'center', boxed: true });
-      setCell(7, 31, { value: 'TOTAL VAR. HRS', bold: true, align: 'left' });
-      setCell(7, 32, { value: m.totalVarHrs.toFixed(2), fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
-      setCell(8, 31, { value: 'TOTAL FIXED HRS.', bold: true, align: 'left' });
-      setCell(8, 32, { value: m.totalFixedHrs.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
-      setCell(9, 31, { value: 'TOTAL CREW HRS.', bold: true, align: 'left' });
-      setCell(9, 32, { value: m.totalCrewHrs.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
+      // Metrics (Rows 6..19 in AE=30, AF=31)
+      setCell(6, 30, { value: 'AVE. CHECK', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(6, 31, { value: aveCheckDisplay, fillCls: 'c-yel', bold: true, align: 'center', boxed: true });
+      setCell(7, 30, { value: 'TOTAL VAR. HRS', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(7, 31, { value: m.totalVarHrs.toFixed(2), fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
+      setCell(8, 30, { value: 'TOTAL FIXED HRS.', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(8, 31, { value: m.totalFixedHrs.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(9, 30, { value: 'TOTAL CREW HRS.', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(9, 31, { value: m.totalCrewHrs.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
 
-      setCell(11, 31, { value: 'GCPCH VARIABLE', bold: true, align: 'left' });
-      setCell(11, 32, { value: m.gcpchVar.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
-      setCell(12, 31, { value: 'GCPCH COMB.', bold: true, align: 'left' });
-      setCell(12, 32, { value: m.gcpchComb.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(11, 30, { value: 'GCPCH VARIABLE', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(11, 31, { value: m.gcpchVar.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(12, 30, { value: 'GCPCH COMB.', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(12, 31, { value: m.gcpchComb.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
 
-      setCell(14, 31, { value: 'Night Differential', bold: true, align: 'left' });
-      setCell(14, 32, { value: '0.00', fillCls: 'c-yel', align: 'right', boxed: true });
-      setCell(15, 31, { value: 'Additional Expense', bold: true, align: 'left' });
-      setCell(15, 32, { value: '', fillCls: 'c-grn', align: 'right', boxed: true });
-      setCell(16, 31, { value: 'PROJ ACR', bold: true, align: 'left' });
-      setCell(16, 32, { value: fmtPhp(m.projAcr), fillCls: 'c-yel', align: 'right', boxed: true });
-      setCell(17, 31, { value: 'PROJ LABOR', bold: true, align: 'left' });
-      setCell(17, 32, { value: fmtPhp(m.projLabor), fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(14, 30, { value: 'Night Differential', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(14, 31, { value: '0.00', fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(15, 30, { value: 'Additional Expense', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(15, 31, { value: '', fillCls: 'c-grn', align: 'right', boxed: true });
+      setCell(16, 30, { value: 'PROJ ACR', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(16, 31, { value: fmtPhp(m.projAcr), fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(17, 30, { value: 'PROJ LABOR', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(17, 31, { value: fmtPhp(m.projLabor), fillCls: 'c-yel', align: 'right', boxed: true });
 
-      setCell(19, 31, { value: 'PROJ LABOR', bold: true, align: 'left' });
-      setCell(19, 32, { value: projLaborPctDisplay, fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
+      setCell(19, 30, { value: 'PROJ LABOR', bold: true, align: 'left', padLeft: 12, indent: 2 });
+      setCell(19, 31, { value: projLaborPctDisplay, fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
 
-      // CALL-IN (Rows 22..28 in AG=32, cleanly aligned under Metrics value column!)
-      setCell(22, 32, { value: 'CALL-IN', bold: true, align: 'center', boxed: true });
+      // CALL-IN (Rows 22..28 in AF=31, cleanly aligned under Metrics value column!)
+      setCell(22, 31, { value: 'CALL-IN', bold: true, align: 'center', boxed: true });
       for (var ci = 1; ci <= 6; ci++) {
-        setCell(22 + ci, 32, { value: '', boxed: true });
+        setCell(22 + ci, 31, { value: '', boxed: true });
       }
 
-      // CREW MEAL & Signatures (Rows 6..20 in AI=34, cleanly aligned with Metrics!)
-      setCell(6, 34, { value: '', fillCls: 'c-yel', boxed: true });
-      setCell(7, 34, { value: '', fillCls: 'c-pnk', boxed: true });
-      setCell(8, 34, { value: '', fillCls: 'c-pnk', boxed: true });
-      setCell(9, 34, { value: '', boxed: true });
-      setCell(10, 34, { value: 'CREW MEAL', fillCls: 'c-gry', bold: true, align: 'center', boxed: true });
-      setCell(11, 34, { value: '', boxed: true });
-      setCell(12, 34, { value: 'Meal A', bold: true, align: 'left', boxed: true });
-      setCell(13, 34, { value: 'Meal B', bold: true, align: 'left', boxed: true });
+      // CREW MEAL & Signatures (Rows 6..20 in AH=33, cleanly separated by AG=32 spacer!)
+      setCell(6, 33, { value: '', fillCls: 'c-yel', boxed: true });
+      setCell(7, 33, { value: '', fillCls: 'c-pnk', boxed: true });
+      setCell(8, 33, { value: '', fillCls: 'c-pnk', boxed: true });
+      setCell(9, 33, { value: '', boxed: true });
+      setCell(10, 33, { value: 'CREW MEAL', fillCls: 'c-gry', bold: true, align: 'center', boxed: true });
+      setCell(11, 33, { value: '', boxed: true });
+      setCell(12, 33, { value: 'Meal A', bold: true, align: 'left', boxed: true });
+      setCell(13, 33, { value: 'Meal B', bold: true, align: 'left', boxed: true });
 
-      setCell(16, 34, { value: 'FRANCIS REJAY TADLE', bold: true, align: 'center', boxed: true });
-      setCell(17, 34, { value: 'Restaurant Manager', align: 'center', boxed: true });
-      setCell(19, 34, { value: 'LOUIEN FRANCO', bold: true, align: 'center', boxed: true });
-      setCell(20, 34, { value: 'Scheduling Manager', align: 'center', boxed: true });
+      setCell(16, 33, { value: 'FRANCIS REJAY TADLE', bold: true, align: 'center', boxed: true });
+      setCell(17, 33, { value: 'Restaurant Manager', align: 'center', boxed: true });
+      setCell(19, 33, { value: 'LOUIEN FRANCO', bold: true, align: 'center', boxed: true });
+      setCell(20, 33, { value: 'Scheduling Manager', align: 'center', boxed: true });
 
       // Ensure consistent row array lengths across the entire sheet
       for (var rr = 0; rr < rows.length; rr++) ensureRow(rr);
 
       return {
         colWidths: COL_WIDTHS,
+        colWidthsWch: COL_WCH,
         colCount: COL_COUNT,
         rows: rows,
         merges: merges,
@@ -3961,6 +3963,7 @@
           else cls.push('a-l');
 
           var inlineStyles = [];
+          if (cell.padLeft) inlineStyles.push('padding-left:' + cell.padLeft + 'px');
           if (cell.padRight) inlineStyles.push('padding-right:' + cell.padRight + 'px');
           if (cell.valign === 'bottom') inlineStyles.push('vertical-align:bottom;padding-bottom:2px');
           if (inlineStyles.length) attrs += ' style="' + inlineStyles.join(';') + '"';
@@ -4003,6 +4006,7 @@
             italic: !!cell.italic,
             align: cell.align || 'left',
             valign: cell.valign || 'center',
+            indent: cell.indent || 0,
             fontSize: cell.fontSize || 10,
             borders: cell.boxed ? { t: true, b: true, l: true, r: true } : null
           };
@@ -4012,6 +4016,7 @@
       var sheetLabel = model.rawDate ? ('Sched ' + model.rawDate) : 'Full Schedule';
       var blob = window.CrewXlsxExport.generateBlob({
         sheetName: sheetLabel,
+        colWidthsWch: model.colWidthsWch,
         colWidthsPx: model.colWidths,
         rowHeightPt: 15,
         rows: xlsxRows,

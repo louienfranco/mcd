@@ -159,6 +159,7 @@
   */
   function generateXlsxBlob(spec) {
     var sheetName = String((spec && spec.sheetName) || 'Schedule').replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31) || 'Schedule';
+    var colWidthsWch = (spec && spec.colWidthsWch) || null;
     var colWidthsPx = (spec && spec.colWidthsPx) || [];
     var rowHeightPt = (spec && spec.rowHeightPt) || 15;
     var rows = (spec && spec.rows) || [];
@@ -203,8 +204,8 @@
       return id;
     }
 
-    var xfs = [{ fontId: 0, fillId: 0, borderId: 0, align: 'left', valign: 'center' }];
-    var xfMap = { '0|0|0|left|center': 0 };
+    var xfs = [{ fontId: 0, fillId: 0, borderId: 0, align: 'left', valign: 'center', indent: 0 }];
+    var xfMap = { '0|0|0|left|center|0': 0 };
     function getStyleId(cell) {
       if (!cell) return 0;
       var fId = getFontId(cell.bold, cell.italic, cell.color, cell.fontSize);
@@ -212,10 +213,11 @@
       var brId = getBorderId(cell.borders);
       var al = cell.align || 'left';
       var va = cell.valign || 'center';
-      var k = fId + '|' + bgId + '|' + brId + '|' + al + '|' + va;
+      var ind = Number(cell.indent) || 0;
+      var k = fId + '|' + bgId + '|' + brId + '|' + al + '|' + va + '|' + ind;
       if (xfMap[k] !== undefined) return xfMap[k];
       var id = xfs.length;
-      xfs.push({ fontId: fId, fillId: bgId, borderId: brId, align: al, valign: va });
+      xfs.push({ fontId: fId, fillId: bgId, borderId: brId, align: al, valign: va, indent: ind });
       xfMap[k] = id;
       return id;
     }
@@ -246,7 +248,12 @@
     }
 
     var colsXml = '';
-    if (colWidthsPx.length) {
+    if (colWidthsWch && colWidthsWch.length) {
+      colsXml = '<cols>' + colWidthsWch.map(function (wch, idx) {
+        var n = idx + 1;
+        return '<col min="' + n + '" max="' + n + '" width="' + wch + '" customWidth="1"/>';
+      }).join('') + '</cols>';
+    } else if (colWidthsPx.length) {
       colsXml = '<cols>' + colWidthsPx.map(function (px, idx) {
         var wch = Math.max(2.5, Math.round(((px - 5) / 7) * 100) / 100);
         var n = idx + 1;
@@ -286,7 +293,7 @@
 
     var xfsXml = '<cellXfs count="' + xfs.length + '">' + xfs.map(function (x) {
       return '<xf numFmtId="0" fontId="' + x.fontId + '" fillId="' + x.fillId + '" borderId="' + x.borderId + '" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' +
-        '<alignment horizontal="' + x.align + '" vertical="' + x.valign + '"/>' +
+        '<alignment horizontal="' + x.align + '" vertical="' + x.valign + '"' + (x.indent ? ' indent="' + x.indent + '"' : '') + '/>' +
         '</xf>';
     }).join('') + '</cellXfs>';
 
@@ -298,7 +305,7 @@
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
       '</styleSheet>';
 
-    var maxColCount = colWidthsPx.length || rows.reduce(function (mx, r) { return Math.max(mx, r ? r.length : 0); }, 1);
+    var maxColCount = (colWidthsWch && colWidthsWch.length) || colWidthsPx.length || rows.reduce(function (mx, r) { return Math.max(mx, r ? r.length : 0); }, 1);
     var lastColRef = colLetter(Math.max(0, maxColCount - 1));
     var lastRowNum = Math.max(1, rows.length);
     var printAreaRef = "'" + sheetName.replace(/'/g, "''") + "'!$A$1:$" + lastColRef + "$" + lastRowNum;
