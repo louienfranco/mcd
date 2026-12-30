@@ -204,20 +204,33 @@
       return id;
     }
 
-    var xfs = [{ fontId: 0, fillId: 0, borderId: 0, align: 'left', valign: 'center', indent: 0 }];
-    var xfMap = { '0|0|0|left|center|0': 0 };
+    var numFmts = [];
+    var numFmtMap = { '': 0 };
+    function getNumFmtId(fmt) {
+      if (!fmt) return 0;
+      var s = String(fmt);
+      if (numFmtMap[s] !== undefined) return numFmtMap[s];
+      var id = 164 + numFmts.length;
+      numFmts.push({ id: id, code: s });
+      numFmtMap[s] = id;
+      return id;
+    }
+
+    var xfs = [{ numFmtId: 0, fontId: 0, fillId: 0, borderId: 0, align: 'left', valign: 'center', indent: 0 }];
+    var xfMap = { '0|0|0|0|left|center|0': 0 };
     function getStyleId(cell) {
       if (!cell) return 0;
+      var nfId = getNumFmtId(cell.numFmt);
       var fId = getFontId(cell.bold, cell.italic, cell.color, cell.fontSize);
       var bgId = getFillId(cell.fill);
       var brId = getBorderId(cell.borders);
       var al = cell.align || 'left';
       var va = cell.valign || 'center';
       var ind = Number(cell.indent) || 0;
-      var k = fId + '|' + bgId + '|' + brId + '|' + al + '|' + va + '|' + ind;
+      var k = nfId + '|' + fId + '|' + bgId + '|' + brId + '|' + al + '|' + va + '|' + ind;
       if (xfMap[k] !== undefined) return xfMap[k];
       var id = xfs.length;
-      xfs.push({ fontId: fId, fillId: bgId, borderId: brId, align: al, valign: va, indent: ind });
+      xfs.push({ numFmtId: nfId, fontId: fId, fillId: bgId, borderId: brId, align: al, valign: va, indent: ind });
       xfMap[k] = id;
       return id;
     }
@@ -231,12 +244,25 @@
       for (var c = 0; c < rowArr.length; c++) {
         var cell = rowArr[c];
         if (!cell) continue;
+        var hasFormula = !!(cell.formula && String(cell.formula).trim());
         var hasVal = cell.value !== undefined && cell.value !== null && cell.value !== '';
-        var hasStyle = !!(cell.fill || cell.bold || cell.italic || cell.color || (cell.borders && (cell.borders.t || cell.borders.b || cell.borders.l || cell.borders.r)));
-        if (!hasVal && !hasStyle) continue;
+        var hasStyle = !!(cell.fill || cell.bold || cell.italic || cell.color || cell.numFmt || (cell.borders && (cell.borders.t || cell.borders.b || cell.borders.l || cell.borders.r)));
+        if (!hasFormula && !hasVal && !hasStyle) continue;
         var ref = colLetter(c) + rNum;
         var sId = getStyleId(cell);
-        if (cell.num && hasVal && typeof cell.value === 'number' && isFinite(cell.value)) {
+        if (hasFormula) {
+          var fStr = String(cell.formula).replace(/^=/, '');
+          var fXml = '<f>' + escXml(fStr) + '</f>';
+          if (typeof cell.value === 'number' && isFinite(cell.value)) {
+            cellsXml.push('<c r="' + ref + '" s="' + sId + '">' + fXml + '<v>' + cell.value + '</v></c>');
+          } else if (hasVal && String(cell.value).charAt(0) === '#') {
+            cellsXml.push('<c r="' + ref + '" s="' + sId + '" t="e">' + fXml + '<v>' + escXml(cell.value) + '</v></c>');
+          } else if (hasVal) {
+            cellsXml.push('<c r="' + ref + '" s="' + sId + '" t="str">' + fXml + '<v>' + escXml(cell.value) + '</v></c>');
+          } else {
+            cellsXml.push('<c r="' + ref + '" s="' + sId + '">' + fXml + '</c>');
+          }
+        } else if (cell.num && hasVal && typeof cell.value === 'number' && isFinite(cell.value)) {
           cellsXml.push('<c r="' + ref + '" s="' + sId + '"><v>' + cell.value + '</v></c>');
         } else if (hasVal) {
           cellsXml.push('<c r="' + ref + '" s="' + sId + '" t="inlineStr"><is><t xml:space="preserve">' + escXml(cell.value) + '</t></is></c>');
@@ -291,15 +317,23 @@
       return '<border>' + side('left', b.l) + side('right', b.r) + side('top', b.t) + side('bottom', b.b) + '<diagonal/></border>';
     }).join('') + '</borders>';
 
+    var numFmtsXml = numFmts.length
+      ? '<numFmts count="' + numFmts.length + '">' + numFmts.map(function (nf) {
+          return '<numFmt numFmtId="' + nf.id + '" formatCode="' + escXml(nf.code) + '"/>';
+        }).join('') + '</numFmts>'
+      : '';
+
     var xfsXml = '<cellXfs count="' + xfs.length + '">' + xfs.map(function (x) {
-      return '<xf numFmtId="0" fontId="' + x.fontId + '" fillId="' + x.fillId + '" borderId="' + x.borderId + '" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' +
+      return '<xf numFmtId="' + x.numFmtId + '" fontId="' + x.fontId + '" fillId="' + x.fillId + '" borderId="' + x.borderId + '" xfId="0"' +
+        (x.numFmtId ? ' applyNumberFormat="1"' : '') +
+        ' applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' +
         '<alignment horizontal="' + x.align + '" vertical="' + x.valign + '"' + (x.indent ? ' indent="' + x.indent + '"' : '') + '/>' +
         '</xf>';
     }).join('') + '</cellXfs>';
 
     var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-      fontsXml + fillsXml + bordersXml +
+      numFmtsXml + fontsXml + fillsXml + bordersXml +
       '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
       xfsXml +
       '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
@@ -327,6 +361,7 @@
       '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
       '<sheets><sheet name="' + escXml(sheetName) + '" sheetId="1" r:id="rId1"/></sheets>' +
       '<definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">' + escXml(printAreaRef) + '</definedName></definedNames>' +
+      '<calcPr calcId="191029" fullCalcOnLoad="1"/>' +
       '</workbook>';
 
     var contentTypesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +

@@ -14,9 +14,7 @@ tailwind.config = {
       fontFamily: { sans: ['ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Arial', 'sans-serif'] },
       borderRadius: { DEFAULT: '5px', sm: '4px', lg: '8px', xl: '8px', '2xl': '8px' },
       boxShadow: { card: '0 1px 3px rgb(0 0 0 / .08)', modal: '0 10px 30px rgb(0 0 0 / .16)', 'modal-xl': '0 20px 60px rgb(0 0 0 / .2)' },
-      screens: { nav: '900px', 'max-nav': { max: '899.98px' } },
-      keyframes: { modalIn: { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'translateY(0)' } } },
-      animation: { 'modal-in': 'modalIn .18s ease-out' }
+      screens: { nav: '900px', 'max-nav': { max: '899.98px' } }
     }
   },
   plugins: [function (api) {
@@ -27,14 +25,12 @@ tailwind.config = {
         gap: '5px', height: theme('spacing.control'), padding: '0 8px',
         borderWidth: '1px', borderRadius: theme('borderRadius.DEFAULT'),
         fontSize: '11.5px', fontWeight: '500', lineHeight: '1', whiteSpace: 'nowrap',
-        transitionProperty: 'color, background-color, border-color, box-shadow, transform', transitionDuration: '150ms',
-        '&:active:not(:disabled)': {transform: 'translateY(1px)'},
         '&:disabled': {cursor: 'not-allowed', opacity: '.5'}
       },
       '.ui-field': {
         display: 'block', width: '100%', minWidth: '0', height: theme('spacing.control'),
         padding: '0 8px', borderWidth: '1px', borderRadius: theme('borderRadius.DEFAULT'),
-        fontSize: '12px', lineHeight: '16px', transitionProperty: 'border-color, box-shadow', transitionDuration: '150ms'
+        fontSize: '12px', lineHeight: '16px'
       },
       '.ui-icon-button': {
         display: 'inline-flex', flexShrink: '0', alignItems: 'center', justifyContent: 'center',

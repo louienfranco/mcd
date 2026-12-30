@@ -1611,62 +1611,94 @@
     function suggestionItems(sectionName, row, i) {
       var allOpen = isAllSection(sectionName);
       var lobby = isLobby(sectionName);
+      var wantSec = (!allOpen && !lobby) ? dutySectionKey(sectionName) : '';
+      var hasDate = hasScheduleDate();
+      var dayName = scheduleDayName();
+      var rowTa = row ? taWholeHours(row.ta) : null;
+      var rowStart = rowTa ? rowTa.start : 0;
+      var rowEnd = rowTa ? (rowTa.end <= rowTa.start ? rowTa.end + 24 : rowTa.end) : 0;
       var sameBase = activeSameCrewBase();
       var sameAllowed = sameBase ? sameCrewPlottedMapFor(sameBase) : null;
-      var seen = {}, out = [];
-      directoryGroups.forEach(function (g) {
-        g.rows.forEach(function (r) {
-          if (seen[r[0]]) return;
+      var plottedSet = Object.create(null);
+      for (var pj = 0; pj < data.length; pj++) {
+        if (pj !== i && data[pj] && data[pj].type === 'crew' && data[pj].person) {
+          plottedSet[data[pj].person] = true;
+        }
+      }
+      var store = (window.CrewScheduleStore && hasDate) ? window.CrewScheduleStore : null;
+      var curDate = headerData.date;
+      var seen = Object.create(null), out = [];
+      for (var gi = 0; gi < directoryGroups.length; gi++) {
+        var g = directoryGroups[gi];
+        var grows = g.rows;
+        for (var ri = 0; ri < grows.length; ri++) {
+          var r = grows[ri];
+          var nick = r[0];
+          if (seen[nick]) continue;
           var key = availKey(r, g);
           if (sameAllowed) {
             var nk = sameCrewNormKey(key);
             var fk = sameCrewFbKey(key);
-            var nm = String(r[0] || '').trim().toUpperCase();
-            if (!sameAllowed.keys[key] && !sameAllowed.keys[nk] && !sameAllowed.keys[fk] && !sameAllowed.names[nm]) return;
+            var nm = String(nick || '').trim().toUpperCase();
+            if (!sameAllowed.keys[key] && !sameAllowed.keys[nk] && !sameAllowed.keys[fk] && !sameAllowed.names[nm]) continue;
           }
-          // same section rule as before, but people outside the section are listed with a reason, not hidden
+          var entryNorm = normalizeEntry(availability[key]);
+          var secs = entryNorm.sections;
+          var hasDays = Object.keys(entryNorm.days).length > 0;
           var inSection = allOpen ? true
-            : (lobby ? personAllowedIn(key, sectionName)
-              : !!(normalizeEntry(availability[key]).sections.length && personAllowedIn(key, sectionName)));
+            : (lobby ? (g.role !== 'CC')
+              : (secs.length > 0 && secs.some(function (sec) { return (DUTY_ROUTES[sec] || []).indexOf(wantSec) !== -1; })));
           var un = false, reason = '', ro = requestOffOnDate(key);
+          var wins = null;
           if (ro) {
             un = true;
             reason = 'REQUEST OFF';
           } else if (!inSection) {
-            // same rule as plotting: a person can only be plotted in the sections they chose under "Can duty in"
-            var secs = normalizeEntry(availability[key]).sections;
             un = true;
             reason = lobby ? 'NOT IN LOBBY' : (secs.length ? 'ONLY ' + secs.map(function (x) { return SECTION_SHORT[x] || x; }).join(', ') : 'NO DUTY SET');
+          } else if (!hasDays && !secs.length) {
+            un = true;
+            reason = 'NO TA';
+          } else if (dayName && hasDays) {
+            wins = availWindows(key, dayName);
+            var fits = (rowTa && wins)
+              ? wins.some(function (w) { return w[0] <= rowStart && rowEnd <= w[1]; })
+              : null;
+            if (fits === false || (fits === null && wins && !wins.length)) {
+              un = true;
+              var dayList = entryNorm.days[dayName] || [];
+              if (!dayList.length) reason = 'OFF';
+              else if (dayList.indexOf('rest') !== -1) reason = 'REST';
+              else if (dayList.indexOf('specify') !== -1) {
+                var specT = entryNorm.custom[dayName] && entryNorm.custom[dayName].specify;
+                reason = specT ? taHourLabel(specT.from) + '–' + taHourLabel(specT.to) : 'SPECIFY';
+              } else {
+                reason = dayList.map(function (x) { return x.toUpperCase(); }).join(' + ');
+              }
+            }
           }
-          else if (requestOffOnDate(key)) { un = true; reason = 'REQUEST OFF'; }
-          else if (!availHas(key)) { un = true; reason = 'NO TA'; }
-          else if (fitsRow(key, row) === false) { un = true; reason = unavailableReason(key); }
-          else if (fitsRow(key, row) === null && scheduleDayName() && availWindows(key, scheduleDayName()) && !availWindows(key, scheduleDayName()).length) {
-            // a row with no TA time yet: still show the day's reason (REST, OFF, shift name), like the other cells
-            un = true; reason = unavailableReason(key);
-          }
-          seen[r[0]] = true;
-          var proj = (window.CrewScheduleStore && hasScheduleDate())
-            ? window.CrewScheduleStore.projectedDuty(key, headerData.date)
+          seen[nick] = true;
+          var proj = store
+            ? store.projectedDuty(key, curDate)
             : { priorStreak: 0, dutyDay: 0, lastRest: '', isSeventhPlus: false };
-          var entryNorm = normalizeEntry(availability[key]);
-          var dayName = scheduleDayName();
-          var wins = dayName ? availWindows(key, dayName) : null;
-          var stationsText = entryNorm.sections.map(function (x) { return SECTION_SHORT[x] || x; }).join(', ');
-          var availTime = (!un && dayName && wins && wins.length) ? windowsText(key) : '';
+          var stationsText = secs.map(function (x) { return SECTION_SHORT[x] || x; }).join(', ');
+          var availTime = (!un && dayName && wins && wins.length)
+            ? wins.map(function (w) { return taHourLabel(w[0] % 24) + '–' + taHourLabel(w[1] % 24); }).join(', ')
+            : '';
           out.push({
             key: key,
-            value: r[0], label: r[0], hint: g.role, group: g.role,
+            value: nick, label: nick, labelLower: String(nick || '').toLowerCase(),
+            hint: g.role, group: g.role,
             unavailable: un, reason: reason, requestOff: ro,
-            assigned: plottedRows(key, i).length > 0,
+            assigned: !!plottedSet[key],
             dutyDay: proj.dutyDay, priorStreak: proj.priorStreak,
             lastRest: proj.lastRest, isSeventhPlus: proj.isSeventhPlus,
             stationsText: stationsText,
             availTime: availTime,
-            hasDays: Object.keys(entryNorm.days).length > 0
+            hasDays: hasDays
           });
-        });
-      });
+        }
+      }
       return out;
     }
     function crewItemsFor(input) {
@@ -1894,8 +1926,9 @@
     }
 
     // ---- Crew picker: a modal list of people for a crew cell (full names, nothing cut off) ----
-    var crewPick = { open: false, input: null, row: -1, items: [], active: -1, before: '' };
+    var crewPick = { open: false, input: null, row: -1, allItems: [], items: [], active: -1, before: '', sameBase: '' };
     var PICK_GROUP_COLOR = { CC: '#c92a2a', GEL: '#2f9e44', CREW: '#1c7ed6' };
+    var PICK_X_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 shrink-0" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
     function crewPickRowInput(row) {
       return document.querySelector('tr.row-crew[data-i="' + row + '"] input.crew-input');
     }
@@ -1906,20 +1939,26 @@
       var row = tr ? Number(tr.dataset.i) : -1;
       if (row < 0 || !data[row] || data[row].type !== 'crew') return;
       if (!String(data[row].ta || '').trim()) { UI.toast(NO_TA_MSG); return; }
-      crewPick = { open: true, input: el, row: row, items: [], active: -1, before: el.value };
-      el.setAttribute('aria-expanded', 'true');
-      var sec = sectionNameFor(row);
+      var secObj = sectionRowFor(row);
+      var sec = secObj ? (secObj.name || '') : '';
       var sameBase = activeSameCrewBase();
+      var all = suggestionItems(secObj, data[row], row).map(function (it, n) {
+        return { it: it, grp: pickReasonGroup(it), n: n };
+      }).sort(function (a, b) {
+        return a.grp - b.grp || a.n - b.n;
+      }).map(function (x) { return x.it; });
+      crewPick = { open: true, input: el, row: row, allItems: all, items: [], active: -1, before: el.value, sameBase: sameBase };
+      el.setAttribute('aria-expanded', 'true');
       var baseTxt = sameBase && window.CrewScheduleStore ? (' · Same people as ' + window.CrewScheduleStore.formatShort(sameBase)) : '';
       $('crewPickSub').textContent = (sec ? 'Section: ' + sec : 'Choose a person for this row') + baseTxt;
       $('crewPickSearch').value = query || '';
       $('btnCrewPickClear').classList.toggle('hidden', !data[row].name);   // Clear Name only when the row has a name
+      crewPickDraw();
+      $('crewPickList').scrollTop = 0;
       $('crewPickOverlay').classList.add('open');
       fitOverlayToVisibleViewport($('crewPickOverlay'));
       els.sidebar.setAttribute('inert', '');
       els.main.setAttribute('inert', '');
-      crewPickDraw();
-      $('crewPickList').scrollTop = 0;
       // touch screens: do not focus the search box, so the keyboard does not cover the list
       var touchOnly = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
       if (!touchOnly) $('crewPickSearch').focus();
@@ -1947,78 +1986,45 @@
     function crewPickDraw() {
       var raw = $('crewPickSearch').value.trim();
       var q = raw.toLowerCase();
-      var sec = sectionRowFor(crewPick.row);
-      var all = suggestionItems(sec, data[crewPick.row], crewPick.row);
-      crewPick.items = all.filter(function (it) { return !q || it.label.toLowerCase().indexOf(q) !== -1; });
-      // available people first; the directory order is kept within each group (Array sort is stable here by index)
-      crewPick.items = crewPick.items.map(function (it, n) { return { it: it, n: n }; }).sort(function (a, b) {
-        return pickReasonGroup(a.it) - pickReasonGroup(b.it) || a.n - b.n;
-      }).map(function (x) { return x.it; });
+      var source = crewPick.allItems || [];
+      crewPick.items = q ? source.filter(function (it) { return it.labelLower.indexOf(q) !== -1; }) : source;
       crewPick.active = crewPick.items.length ? 0 : -1;
       var list = $('crewPickList');
-      list.innerHTML = '';
-      var pickFrag = document.createDocumentFragment();   // one DOM insertion for the whole list
+      var html = [];
       var lastGroup = -1;
-      crewPick.items.forEach(function (it, idx) {
-        // a header above each block of people with the same reason, so the reasons are not mixed up
+      for (var idx = 0; idx < crewPick.items.length; idx++) {
+        var it = crewPick.items[idx];
         var g = pickReasonGroup(it);
         if (g !== lastGroup) {
           lastGroup = g;
-          var h = document.createElement('div');
-          h.setAttribute('role', 'presentation');
-          h.className = 'px-3 pb-0.5 pt-2 text-[11px] font-bold uppercase tracking-wide text-gray-500';
-          h.textContent = PICK_GROUP_TITLE[g];
-          pickFrag.appendChild(h);
+          html.push('<div role="presentation" class="px-3 pb-0.5 pt-2 text-[11px] font-bold uppercase tracking-wide text-gray-500">' + PICK_GROUP_TITLE[g] + '</div>');
         }
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.setAttribute('role', 'option');
-        b.dataset.i = String(idx);
-        b.setAttribute('aria-selected', idx === crewPick.active ? 'true' : 'false');
-        b.className = 'flex w-full shrink-0 items-center gap-3 rounded-sm px-3 py-2.5 text-left ' +
-          'hover:bg-gray-100' +
-          (it.requestOff ? ' bg-orange-50' : it.unavailable ? ' bg-red-50' : '') +
-          (it.requestOff ? ' is-request-off' : '');
-        var dot = document.createElement('span');
-        dot.className = 'h-3 w-3 shrink-0 rounded-full';
-        dot.style.background = PICK_GROUP_COLOR[it.group] || '#adb5bd';
-        b.appendChild(dot);
-        var name = document.createElement('span');
-        name.className = 'min-w-0 flex-1 text-[15px] font-semibold text-gray-900';
-        name.textContent = it.label;
-        b.appendChild(name);
-        var grp = document.createElement('span');
-        grp.className = 'shrink-0 text-[11px] font-bold tracking-wide text-gray-500';
-        grp.textContent = it.group;
-        b.appendChild(grp);
+        var rowCls = 'flex w-full shrink-0 items-center gap-3 rounded-sm px-3 py-2.5 text-left hover:bg-gray-100' +
+          (it.requestOff ? ' bg-orange-50 is-request-off' : (it.unavailable ? ' bg-red-50' : ''));
+        var dotColor = PICK_GROUP_COLOR[it.group] || '#adb5bd';
+        var line = '<button type="button" role="option" data-i="' + idx + '" aria-selected="' + (idx === crewPick.active ? 'true' : 'false') + '" class="' + rowCls + '">' +
+          '<span class="h-3 w-3 shrink-0 rounded-full" style="background:' + dotColor + '"></span>' +
+          '<span class="min-w-0 flex-1 text-[15px] font-semibold text-gray-900">' + esc(it.label) + '</span>' +
+          '<span class="shrink-0 text-[11px] font-bold tracking-wide text-gray-500">' + esc(it.group) + '</span>';
         if (it.dutyDay && it.dutyDay >= 2) {
-          var st = document.createElement('span');
-          st.className = 'streak-pill' + (it.isSeventhPlus ? ' is-7th' : '');
-          st.textContent = it.isSeventhPlus ? (ordinalDay(it.dutyDay) + ' Day!') : ('Day ' + it.dutyDay);
-          st.title = it.isSeventhPlus
+          var stText = it.isSeventhPlus ? (ordinalDay(it.dutyDay) + ' Day!') : ('Day ' + it.dutyDay);
+          var stTitle = it.isSeventhPlus
             ? (ordinalDay(it.dutyDay) + ' consecutive duty day' + (it.lastRest ? ' since ' + shortDate(it.lastRest) : '') + ' — rest recommended.')
             : ('Plotting on this date makes ' + it.dutyDay + ' consecutive duty days' + (it.lastRest ? ' (last rest ' + shortDate(it.lastRest) + ')' : '') + '.');
-          b.appendChild(st);
+          line += '<span class="streak-pill' + (it.isSeventhPlus ? ' is-7th' : '') + '" title="' + esc(stTitle) + '">' + esc(stText) + '</span>';
         }
         if (it.unavailable) {
-          var x = document.createElement('span');
-          x.className = 'inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold ' +
-            (it.requestOff ? 'text-orange-700' : 'text-red-600');
-          x.innerHTML = '<i data-lucide="x" class="h-3 w-3"></i><span>' + esc(it.reason || 'Not available') + '</span>';
-          x.title = 'Not available: ' + (it.reason || 'this time') + '. Choosing them plots with a warning.';
-          b.appendChild(x);
+          var xTitle = 'Not available: ' + (it.reason || 'this time') + '. Choosing them plots with a warning.';
+          line += '<span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold ' + (it.requestOff ? 'text-orange-700' : 'text-red-600') + '" title="' + esc(xTitle) + '">' + PICK_X_SVG + '<span>' + esc(it.reason || 'Not available') + '</span></span>';
         }
         if (it.assigned) {
-          var a = document.createElement('span');
-          a.className = 'shrink-0 rounded-sm bg-amber-100 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-amber-800';
-          a.textContent = 'Assigned';
-          a.title = 'Already on the schedule. Choosing this name moves them to this row.';
-          b.appendChild(a);
+          line += '<span class="shrink-0 rounded-sm bg-amber-100 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-amber-800" title="Already on the schedule. Choosing this name moves them to this row.">Assigned</span>';
         }
-        pickFrag.appendChild(b);
-      });
-      list.appendChild(pickFrag);
-      var sameBase = activeSameCrewBase();
+        line += '</button>';
+        html.push(line);
+      }
+      list.innerHTML = html.join('');
+      var sameBase = crewPick.sameBase;
       var empty = $('crewPickEmpty');
       if (!crewPick.items.length) {
         if (sameBase && window.CrewScheduleStore) {
@@ -2309,14 +2315,14 @@
             '<button class="btn-row-del btn-section-menu absolute right-1 top-1/2 z-10 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-sm text-ink-3 hover:bg-red-50 hover:text-danger" type="button" data-act="menu" data-i="' + i + '" aria-label="Header options" aria-haspopup="menu" aria-expanded="' + (secMenuIndex === i ? 'true' : 'false') + '"><i data-lucide="ellipsis-vertical"></i></button>' +
             '<div class="section-head flex w-full items-center justify-between gap-2.5">' +
               (isMoveHeader
-                ? '<button class="btn-section-add btn-move-done inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded border font-medium transition-all active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 border-line bg-white text-ink hover:bg-gray-100 h-7 px-2.5 text-xs" type="button" data-act="movedone" data-i="' + i + '">Done</button>'
+                ? '<button class="btn-section-add btn-move-done inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded border font-medium disabled:cursor-not-allowed disabled:opacity-50 border-line bg-white text-ink hover:bg-gray-100 h-7 px-2.5 text-xs" type="button" data-act="movedone" data-i="' + i + '">Done</button>'
                 : '') +
               (isDeleteHeader
-                ? '<button class="btn-section-add btn-move-done inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded border font-medium transition-all active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 border-line bg-white text-ink hover:bg-gray-100 h-7 px-2.5 text-xs" type="button" data-act="deletedone" data-i="' + i + '">Done</button>'
+                ? '<button class="btn-section-add btn-move-done inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded border font-medium disabled:cursor-not-allowed disabled:opacity-50 border-line bg-white text-ink hover:bg-gray-100 h-7 px-2.5 text-xs" type="button" data-act="deletedone" data-i="' + i + '">Done</button>'
                 : '') +
-              '<span class="ce section-title-edit inline-block w-full min-h-4 rounded-sm px-1 py-0.5 transition-colors focus:bg-amber-50 min-w-0 flex-1" contenteditable="false" tabindex="0" aria-label="Edit section name; press Enter" data-key="name">' + esc(row.name) + '</span>' +
+              '<span class="ce section-title-edit inline-block w-full min-h-4 rounded-sm px-1 py-0.5 focus:bg-amber-50 min-w-0 flex-1" contenteditable="false" tabindex="0" aria-label="Edit section name; press Enter" data-key="name">' + esc(row.name) + '</span>' +
             '</div></td>' +
-          '<td class="cell section-hours border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] text-right"><span class="ce inline-block w-full min-h-4 rounded-sm px-1 py-0.5 transition-colors focus:bg-amber-50" contenteditable="false" data-key="hrs" title="Calculated from the crew TA times">' + esc(row.hrs) + '</span></td>' +
+          '<td class="cell section-hours border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] text-right"><span class="ce inline-block w-full min-h-4 rounded-sm px-1 py-0.5 focus:bg-amber-50" contenteditable="false" data-key="hrs" title="Calculated from the crew TA times">' + esc(row.hrs) + '</span></td>' +
           '<td class="cell border border-line bg-white px-1 py-0.5 align-middle leading-[1.35]"></td>' +
         '</tr>';
       }
@@ -2340,11 +2346,11 @@
             : '') +
           crewNameHtml(row, sectionName) +
           '</td>' +
-        '<td class="cell crew-role border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] font-semibold text-danger"><span class="ce inline-block w-full min-h-4 rounded-sm px-1 py-0.5 transition-colors focus:bg-amber-50" contenteditable="false" tabindex="0" aria-label="Edit crew role; press Enter" data-key="role" title="Double-tap or press Enter to edit">' + esc(row.role) + '</span></td>' +
-        '<td class="cell crew-ta border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] text-ink-2 text-center"><span class="ce ta-pick inline-block w-full min-h-4 rounded-sm px-1 py-0.5 transition-colors focus:bg-amber-50" role="button" tabindex="0" aria-label="Set crew time assignment" aria-haspopup="dialog" title="Click to set time in and out" contenteditable="false" data-key="ta">' + esc(row.ta) + '</span></td>' +
-        '<td class="cell crew-osco border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] text-center' + co + '"><span class="ce inline-block w-full min-h-4 rounded-sm px-1 py-0.5 transition-colors focus:bg-amber-50" contenteditable="false" data-key="osco" title="Set from the crew position in the Crew Directory">' + esc(row.osco) + '</span></td>' +
-        '<td class="cell crew-hrs border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] text-right font-semibold' + (ot ? ' is-overtime text-danger' : '') + '"><span class="ce inline-block w-full min-h-4 rounded-sm px-1 py-0.5 transition-colors focus:bg-amber-50" contenteditable="false" data-key="hrs" title="' + (ot ? 'Overtime (9+ hours) — calculated from the crew TA times' : 'Calculated from the crew TA times') + '">' + esc(row.hrs) + '</span></td>' +
-        '<td class="cell crew-meal border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] relative text-center"><span class="ce meal-value inline-block w-full min-h-4 rounded-sm px-1 py-0.5 transition-colors focus:bg-amber-50 text-center" contenteditable="false" data-key="meal" title="Meal is fixed (B)">' + esc(row.meal) + '</span></td>' +
+        '<td class="cell crew-role border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] font-semibold text-danger"><span class="ce inline-block w-full min-h-4 rounded-sm px-1 py-0.5 focus:bg-amber-50" contenteditable="false" tabindex="0" aria-label="Edit crew role; press Enter" data-key="role" title="Double-tap or press Enter to edit">' + esc(row.role) + '</span></td>' +
+        '<td class="cell crew-ta border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] text-ink-2 text-center"><span class="ce ta-pick inline-block w-full min-h-4 rounded-sm px-1 py-0.5 focus:bg-amber-50" role="button" tabindex="0" aria-label="Set crew time assignment" aria-haspopup="dialog" title="Click to set time in and out" contenteditable="false" data-key="ta">' + esc(row.ta) + '</span></td>' +
+        '<td class="cell crew-osco border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] text-center' + co + '"><span class="ce inline-block w-full min-h-4 rounded-sm px-1 py-0.5 focus:bg-amber-50" contenteditable="false" data-key="osco" title="Set from the crew position in the Crew Directory">' + esc(row.osco) + '</span></td>' +
+        '<td class="cell crew-hrs border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] text-right font-semibold' + (ot ? ' is-overtime text-danger' : '') + '"><span class="ce inline-block w-full min-h-4 rounded-sm px-1 py-0.5 focus:bg-amber-50" contenteditable="false" data-key="hrs" title="' + (ot ? 'Overtime (9+ hours) — calculated from the crew TA times' : 'Calculated from the crew TA times') + '">' + esc(row.hrs) + '</span></td>' +
+        '<td class="cell crew-meal border border-line bg-white px-1 py-0.5 align-middle leading-[1.35] relative text-center"><span class="ce meal-value inline-block w-full min-h-4 rounded-sm px-1 py-0.5 focus:bg-amber-50 text-center" contenteditable="false" data-key="meal" title="Meal is fixed (B)">' + esc(row.meal) + '</span></td>' +
       '</tr>';
     }
 
@@ -2415,7 +2421,14 @@
       if (diff < 0) diff += 24;                       // overnight shift, e.g. 11PM-6AM
       return Math.round(diff * 100) / 100;
     }
-    /* Crew hours follow their TA range; each section total is the sum of its crew hours. Returns true if anything changed. */
+    function hasAssignedStation(row) {
+      if (!row || row.type !== 'crew') return false;
+      var hasCrew = !!(String(row.name || '').trim() || String(row.person || '').trim());
+      var hasStation = !!String(row.role || '').trim();
+      return hasCrew && hasStation;
+    }
+
+    /* Crew hours follow their TA range only when both a crew member and a station/position are assigned; each section total is the sum of its crew hours. Returns true if anything changed. */
     function recomputeHours() {
       var changed = false, sectionIdx = -1, sectionSum = 0;
       function closeSection() {
@@ -2429,10 +2442,17 @@
           closeSection();
           sectionIdx = i; sectionSum = 0;
         } else if (row.type === 'crew') {
-          var h = taRangeHours(row.ta);
-          if (h !== null && Number(row.hrs) !== h) { row.hrs = h; changed = true; }
-          var v = parseFloat(row.hrs);
-          if (!isNaN(v)) sectionSum += v;
+          if (!hasAssignedStation(row)) {
+            if (Number(row.hrs) !== 0 || row.hrs === '' || row.hrs === undefined || row.hrs === null) {
+              row.hrs = 0;
+              changed = true;
+            }
+          } else {
+            var h = taRangeHours(row.ta);
+            if (h !== null && Number(row.hrs) !== h) { row.hrs = h; changed = true; }
+            var v = parseFloat(row.hrs);
+            if (!isNaN(v)) sectionSum += v;
+          }
         }
       }
       closeSection();
@@ -2544,6 +2564,7 @@
       updateHoursCells();
       fitSchedule();
       updateStats();
+      if (typeof updateScheduleTargetsUI === 'function') updateScheduleTargetsUI();
       saveData();
       closeTaPicker(true);
     }
@@ -3289,12 +3310,12 @@
           var isCcRow = !!row.isCC || posCode === 'CC';
           var ot = isOvertimeHours(row.hrs);
           bodyRowsHtml += '<tr>' +
-            '<td class="c-row a-c t-bold bl' + (isCcRow ? ' t-role-red' : '') + '">' + esc(row.name || '') + '</td>' +
-            '<td class="c-row t-role-red a-l">' + esc(row.role || '') + '</td>' +
-            '<td class="c-row a-c">' + esc(row.ta || '') + '</td>' +
-            '<td class="c-row a-c' + (posCode === 'CC' ? ' t-role-red t-bold' : '') + '">' + esc(posCode) + '</td>' +
-            '<td class="c-row a-r t-bold' + (ot ? ' t-red' : '') + '">' + esc(row.hrs !== undefined && row.hrs !== null ? String(row.hrs) : '') + '</td>' +
-            '<td class="c-row a-l t-bold">' + esc(row.meal || '') + '</td>' +
+            '<td class="a-c t-bold bl' + (isCcRow ? ' t-role-red' : '') + '">' + esc(row.name || '') + '</td>' +
+            '<td class="t-role-red a-l">' + esc(row.role || '') + '</td>' +
+            '<td class="a-c">' + esc(row.ta || '') + '</td>' +
+            '<td class="a-c' + (posCode === 'CC' ? ' t-role-red t-bold' : '') + '">' + esc(posCode) + '</td>' +
+            '<td class="a-r t-bold' + (ot ? ' t-red' : '') + '">' + esc(row.hrs !== undefined && row.hrs !== null ? String(row.hrs) : '') + '</td>' +
+            '<td class="a-l t-bold">' + esc(row.meal || '') + '</td>' +
             '</tr>';
         }
       }
@@ -3319,10 +3340,10 @@
           '<td class="a-r t-italic bl">Day:</td>' +
           '<td class="a-l t-italic">' + esc(dayStr) + '</td>' +
         '</tr>' +
-        '<tr><td class="a-l t-bold bl">MIC OPEN</td><td class="a-l">' + esc(headerData.micOpen || '') + '</td><td colspan="4" class="no-b"></td></tr>' +
-        '<tr><td class="a-l t-bold bl">CM OPEN</td><td class="a-l">' + esc(headerData.cmOpen || '') + '</td><td colspan="4" class="no-b"></td></tr>' +
-        '<tr><td class="a-l t-bold bl">MIC CLOSE</td><td class="a-l">' + esc(headerData.micClose || '') + '</td><td colspan="4" class="no-b"></td></tr>' +
-        '<tr><td class="a-l t-bold bl">CM CLOSE</td><td class="a-l">' + esc(headerData.cmClose || '') + '</td><td colspan="4" class="no-b bb"></td></tr>' +
+        '<tr><td class="a-l t-bold bl">MIC OPEN</td><td class="a-l t-red">' + esc(headerData.micOpen || '') + '</td><td colspan="4" class="no-b"></td></tr>' +
+        '<tr><td class="a-l t-bold bl">CM OPEN</td><td class="a-l t-red">' + esc(headerData.cmOpen || '') + '</td><td colspan="4" class="no-b"></td></tr>' +
+        '<tr><td class="a-l t-bold bl">MIC CLOSE</td><td class="a-l t-red">' + esc(headerData.micClose || '') + '</td><td colspan="4" class="no-b"></td></tr>' +
+        '<tr><td class="a-l t-bold bl">CM CLOSE</td><td class="a-l t-red">' + esc(headerData.cmClose || '') + '</td><td colspan="4" class="no-b bb"></td></tr>' +
         '<tr>' +
           '<td class="c-yel a-l t-bold bl">NAME OF CREW</td>' +
           '<td class="c-yel"></td>' +
@@ -3400,6 +3421,7 @@
 
     function crewHourMap(row, secName) {
       var map = {};
+      if (!hasAssignedStation(row)) return map;
       var t = taWholeHours(row && row.ta);
       if (!t) return map;
       var fixedRow = isFixedScheduleRow(row, secName);
@@ -3630,6 +3652,134 @@
         });
       }
 
+      function parseForecastGcText(raw) {
+        var text = String(raw || '').replace(/\r\n?/g, '\n');
+        if (!text.trim()) return null;
+        var lines = text.split('\n');
+        var timeRe = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM|NN|N)\b(.*)$/i;
+        var numTokenRe = /[0-9][0-9,]*(?:\.[0-9]+)?/g;
+        var totals = new Array(24);
+        var seen = new Array(24);
+        for (var k = 0; k < 24; k++) { totals[k] = 0; seen[k] = false; }
+        var matchedRows = 0;
+        var had1000 = false, had1030 = false;
+
+        for (var i = 0; i < lines.length; i++) {
+          var m = timeRe.exec(lines[i]);
+          if (!m) continue;
+          var hr = parseInt(m[1], 10);
+          var min = parseInt(m[2], 10);
+          var sfx = m[3].toUpperCase();
+          if (isNaN(hr) || isNaN(min) || hr < 0 || hr > 12 || min < 0 || min > 59) continue;
+          var hourIdx;
+          if (sfx === 'NN' || sfx === 'N') {
+            if (hr !== 12) continue;
+            hourIdx = 12;
+          } else if (sfx === 'AM') {
+            hourIdx = hr % 12;
+          } else {
+            hourIdx = (hr % 12) + 12;
+          }
+
+          var nums = [];
+          var restMatches = String(m[4] || '').match(numTokenRe);
+          if (restMatches) {
+            restMatches.forEach(function (tok) {
+              var n = Number(tok.replace(/,/g, ''));
+              if (isFinite(n) && n >= 0) nums.push(n);
+            });
+          }
+
+          // When Manager Forecast wraps onto the next line (e.g. "4:00 AM\t0\t0\t\n0"),
+          // pull up to 3 numeric cells from immediately following pure-number lines.
+          while (nums.length < 3 && i + 1 < lines.length) {
+            var nextLine = lines[i + 1].trim();
+            if (!nextLine) { i++; continue; }
+            if (timeRe.test(nextLine) || /[a-zA-Z]/.test(nextLine)) break;
+            var nextMatches = nextLine.match(numTokenRe);
+            if (!nextMatches || !nextMatches.length) break;
+            nextMatches.forEach(function (tok) {
+              if (nums.length < 3) {
+                var n = Number(tok.replace(/,/g, ''));
+                if (isFinite(n) && n >= 0) nums.push(n);
+              }
+            });
+            i++;
+          }
+
+          if (!nums.length) continue;
+          var managerGc = nums[nums.length - 1];
+          totals[hourIdx] += managerGc;
+          seen[hourIdx] = true;
+          matchedRows++;
+          if (hourIdx === 10 && min === 0) had1000 = true;
+          if (hourIdx === 10 && min === 30) had1030 = true;
+        }
+
+        if (!matchedRows) return null;
+        var out = emptyHourlyGc();
+        var sumTotal = 0;
+        for (var h = 0; h < 24; h++) {
+          if (seen[h]) {
+            var val = Math.round(totals[h] * 100) / 100;
+            out[h] = String(val);
+            sumTotal += val;
+          }
+        }
+        return {
+          hourlyGc: out,
+          matchedRows: matchedRows,
+          totalGc: Math.round(sumTotal * 100) / 100,
+          combined10am: (had1000 && had1030) ? Math.round(totals[10] * 100) / 100 : null
+        };
+      }
+
+      function applyPastedGcText(raw) {
+        var parsed = parseForecastGcText(raw);
+        if (!parsed) {
+          UI.toast('No hourly forecast times found in clipboard. Copy the forecast table first.');
+          return false;
+        }
+        headerData.hourlyGc = parsed.hourlyGc;
+        syncScheduleTargetsInputs();
+        saveHeader();
+        var note10 = parsed.combined10am !== null ? (' (10AM combined: ' + parsed.combined10am + ')') : '';
+        UI.toast('Filled GC from clipboard — Total GC: ' + parsed.totalGc.toLocaleString('en-US') + note10 + '.');
+        return true;
+      }
+
+      var btnPaste = $('btnPasteHourlyGc');
+      if (btnPaste) {
+        btnPaste.addEventListener('click', function () {
+          if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+            UI.toast('Clipboard read is unavailable here. Press Ctrl+V on this Targets & GC page.');
+            return;
+          }
+          navigator.clipboard.readText().then(function (text) {
+            if (!String(text || '').trim()) {
+              UI.toast('Clipboard is empty. Copy the forecast table first.');
+              return;
+            }
+            applyPastedGcText(text);
+          }).catch(function () {
+            UI.toast('Clipboard permission blocked. Allow clipboard access or press Ctrl+V here.');
+          });
+        });
+      }
+
+      document.addEventListener('paste', function (e) {
+        var pane = $('scheduleTargetsPane');
+        if (!pane || pane.hidden) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        var text = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
+        if (!text.trim()) return;
+        if (parseForecastGcText(text)) {
+          e.preventDefault();
+          applyPastedGcText(text);
+        }
+      });
+
       var btnClear = $('btnClearHourlyGc');
       if (btnClear) {
         btnClear.addEventListener('click', function () {
@@ -3656,12 +3806,11 @@
     function buildFullScheduleGridModel() {
       recomputeHours();
       var HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-      // Exact Excel column widths (A=33, B=41, C=21, D=22, E=12, F=9, G-AD=11, AE=41, AF=35, AG=4 spacer, AH=57)
-      var COL_WCH = [33, 41, 21, 22, 12, 9];
-      for (var hc = 0; hc < 24; hc++) COL_WCH.push(11);
-      COL_WCH.push(41, 35, 4, 57);
-      var COL_WIDTHS = COL_WCH.map(function (w) { return Math.round(w * 4); });
-      var COL_COUNT = COL_WCH.length; // 34 (A..AH)
+      var COL_WIDTHS = [132, 178, 82, 58, 42, 44];
+      for (var hc = 0; hc < 24; hc++) COL_WIDTHS.push(42);
+      // Col 30 (AE): 20px gap, Col 31 (AF): 160px label, Col 32 (AG): 130px value/CALL-IN, Col 33 (AH): 16px gap, Col 34 (AI): 196px Meal/Sign
+      COL_WIDTHS.push(20, 160, 130, 16, 196);
+      var COL_COUNT = COL_WIDTHS.length; // 35
 
       var rows = [];
       var merges = [];
@@ -3721,7 +3870,7 @@
 
       // Row 2: Hour Band (12..11)
       for (var i = 0; i < 24; i++) {
-        setCell(2, 6 + i, { value: HOURS[i], num: true, fillCls: hourBandClass(i), bold: true, align: 'center', boxed: true });
+        setCell(2, 6 + i, { value: HOURS[i], num: true, fillCls: hourBandClass(i), bold: false, align: 'center', boxed: true });
       }
       // Rows 3..16: Summary metrics
       setSummaryRow(3, 'MACRO Projected GC', m.hourlyGcDisplay, 'c-pnk');
@@ -3741,13 +3890,13 @@
 
       // Rows 17..20: MIC / CM Open & Close
       setCell(17, 0, { value: 'MIC OPEN', bold: true, align: 'left', boxed: true });
-      setCell(17, 1, { value: headerData.micOpen || '', align: 'left', boxed: true });
+      setCell(17, 1, { value: headerData.micOpen || '', align: 'left', colorCls: 't-red', boxed: true });
       setCell(18, 0, { value: 'CM OPEN', bold: true, align: 'left', boxed: true });
-      setCell(18, 1, { value: headerData.cmOpen || '', align: 'left', boxed: true });
+      setCell(18, 1, { value: headerData.cmOpen || '', align: 'left', colorCls: 't-red', boxed: true });
       setCell(19, 0, { value: 'MIC CLOSE', bold: true, align: 'left', boxed: true });
-      setCell(19, 1, { value: headerData.micClose || '', align: 'left', boxed: true });
+      setCell(19, 1, { value: headerData.micClose || '', align: 'left', colorCls: 't-red', boxed: true });
       setCell(20, 0, { value: 'CM CLOSE', bold: true, align: 'left', boxed: true });
-      setCell(20, 1, { value: headerData.cmClose || '', align: 'left', boxed: true });
+      setCell(20, 1, { value: headerData.cmClose || '', align: 'left', colorCls: 't-red', boxed: true });
 
       // Row 21: Column headers
       setCell(21, 0, { value: 'NAME OF CREW', fillCls: 'c-yel', bold: true, align: 'left', boxed: true });
@@ -3757,17 +3906,53 @@
       setCell(21, 4, { value: 'HRS.', fillCls: 'c-yel', bold: true, align: 'center', boxed: true });
       setCell(21, 5, { value: 'MEAL', fillCls: 'c-yel', bold: true, align: 'center', boxed: true });
       for (var h0 = 0; h0 < 24; h0++) {
-        setCell(21, 6 + h0, { value: HOURS[h0], num: true, bold: true, align: 'center', boxed: true });
+        setCell(21, 6 + h0, { value: HOURS[h0], num: true, bold: false, align: 'center', boxed: true });
       }
 
-      // Rows 22+: Section & Crew rows
+      // Rows 22+: Section & Crew rows (track Excel 1-based row ranges for live SUM/COUNT formulas)
+      function xlsxCol(cIdx) {
+        var n = cIdx + 1;
+        var out = '';
+        while (n > 0) {
+          var rem = (n - 1) % 26;
+          out = String.fromCharCode(65 + rem) + out;
+          n = Math.floor((n - 1) / 26);
+        }
+        return out;
+      }
       var rIdx = 22;
       var curSectionName = '';
       var sectionSeen = 0;
+      var crewRanges = [];
+      var activeSecRow = -1;
+      var activeSecCrewStart = 0;
+      var activeSecCrewEnd = 0;
+      function flushSectionRange() {
+        if (activeSecRow >= 0 && activeSecCrewStart > 0 && activeSecCrewEnd >= activeSecCrewStart) {
+          crewRanges.push({ start: activeSecCrewStart, end: activeSecCrewEnd });
+          var secHrsCell = rows[activeSecRow] && rows[activeSecRow][4];
+          if (secHrsCell) {
+            secHrsCell.formula = 'SUM(E' + activeSecCrewStart + ':E' + activeSecCrewEnd + ')';
+            secHrsCell.xlsxNum = true;
+          }
+        } else if (activeSecRow >= 0) {
+          var emptySecHrs = rows[activeSecRow] && rows[activeSecRow][4];
+          if (emptySecHrs) {
+            emptySecHrs.formula = '0';
+            emptySecHrs.xlsxValue = 0;
+            emptySecHrs.xlsxNum = true;
+          }
+        }
+        activeSecRow = -1;
+        activeSecCrewStart = 0;
+        activeSecCrewEnd = 0;
+      }
+
       for (var di = 0; di < data.length; di++) {
         var row = data[di];
         if (!row || row.type === 'colheader') continue;
         if (row.type === 'section') {
+          flushSectionRange();
           curSectionName = row.name || '';
           var hrsVal = (row.hrs !== undefined && row.hrs !== null && row.hrs !== '') ? Number(row.hrs) : '';
           var isNumHrs = typeof hrsVal === 'number' && isFinite(hrsVal);
@@ -3775,18 +3960,19 @@
           setCell(rIdx, 1, { value: '', fillCls: 'c-blu', bold: true, align: 'left', boxed: true });
           setCell(rIdx, 2, { value: '', fillCls: 'c-blu', bold: true, align: 'center', boxed: true });
           setCell(rIdx, 3, { value: '', fillCls: 'c-blu', bold: true, align: 'center', boxed: true });
-          setCell(rIdx, 4, { value: isNumHrs ? hrsVal : (row.hrs || ''), num: isNumHrs, fillCls: 'c-blu', bold: true, align: 'right', boxed: true });
+          setCell(rIdx, 4, { value: isNumHrs ? hrsVal : (row.hrs || ''), xlsxValue: isNumHrs ? hrsVal : 0, xlsxNum: true, num: isNumHrs, fillCls: 'c-blu', bold: true, align: 'right', boxed: true });
           setCell(rIdx, 5, { value: '', fillCls: 'c-blu', bold: true, align: 'center', boxed: true });
           for (var sh = 0; sh < 24; sh++) {
             setCell(rIdx, 6 + sh, {
               value: sectionSeen > 0 ? HOURS[sh] : '',
               num: sectionSeen > 0,
               fillCls: 'c-blu',
-              bold: true,
+              bold: false,
               align: 'center',
               boxed: true
             });
           }
+          activeSecRow = rIdx;
           sectionSeen++;
           rIdx++;
           continue;
@@ -3798,13 +3984,26 @@
           var ot = isOvertimeHours(row.hrs);
           var crewHrs = (row.hrs !== undefined && row.hrs !== null && row.hrs !== '') ? Number(row.hrs) : '';
           var isCrewHrsNum = typeof crewHrs === 'number' && isFinite(crewHrs);
+          var excelRow = rIdx + 1;
+          if (!activeSecCrewStart) activeSecCrewStart = excelRow;
+          activeSecCrewEnd = excelRow;
 
-          setCell(rIdx, 0, { value: row.name || '', fillCls: 'c-row', bold: true, align: 'center', colorCls: isCcRow ? 't-role-red' : '', boxed: true });
-          setCell(rIdx, 1, { value: row.role || '', fillCls: 'c-row', align: 'left', colorCls: 't-role-red', boxed: true });
-          setCell(rIdx, 2, { value: row.ta || '', fillCls: 'c-row', align: 'center', boxed: true });
-          setCell(rIdx, 3, { value: posCode, fillCls: 'c-row', bold: posCode === 'CC', align: 'center', colorCls: posCode === 'CC' ? 't-role-red' : '', boxed: true });
-          setCell(rIdx, 4, { value: isCrewHrsNum ? crewHrs : (row.hrs || ''), num: isCrewHrsNum, fillCls: 'c-row', bold: true, align: 'right', colorCls: ot ? 't-red' : '', boxed: true });
-          setCell(rIdx, 5, { value: row.meal || '', fillCls: 'c-row', bold: true, align: 'left', boxed: true });
+          setCell(rIdx, 0, { value: row.name || '', bold: true, align: 'center', colorCls: isCcRow ? 't-role-red' : '', boxed: true });
+          setCell(rIdx, 1, { value: row.role || '', align: 'left', colorCls: 't-role-red', boxed: true });
+          setCell(rIdx, 2, { value: row.ta || '', align: 'center', boxed: true });
+          setCell(rIdx, 3, { value: posCode, bold: posCode === 'CC', align: 'center', colorCls: posCode === 'CC' ? 't-role-red' : '', boxed: true });
+          setCell(rIdx, 4, {
+            value: isCrewHrsNum ? crewHrs : (row.hrs || ''),
+            xlsxValue: isCrewHrsNum ? crewHrs : 0,
+            xlsxNum: true,
+            formula: 'COUNT(G' + excelRow + ':AD' + excelRow + ')',
+            num: isCrewHrsNum,
+            bold: true,
+            align: 'right',
+            colorCls: ot ? 't-red' : '',
+            boxed: true
+          });
+          setCell(rIdx, 5, { value: row.meal || '', bold: true, align: 'left', boxed: true });
 
           for (var ch = 0; ch < 24; ch++) {
             var cVal = map[ch];
@@ -3822,6 +4021,36 @@
           rIdx++;
         }
       }
+      flushSectionRange();
+
+      // Wire live formulas on summary hourly rows (G..AD) referencing all crew row ranges
+      function crewColRangeList(colL) {
+        return crewRanges.map(function (rg) { return colL + rg.start + ':' + colL + rg.end; }).join(',');
+      }
+      for (var fh = 0; fh < 24; fh++) {
+        var colL = xlsxCol(6 + fh);
+        var refs = crewColRangeList(colL);
+        if (rows[5] && rows[5][6 + fh]) {
+          rows[5][6 + fh].formula = 'IF(' + colL + '5="","",' + colL + '5-' + colL + '4)';
+          rows[5][6 + fh].xlsxValue = '';
+          rows[5][6 + fh].xlsxNum = false;
+        }
+        if (rows[7] && rows[7][6 + fh]) {
+          rows[7][6 + fh].formula = refs ? ('COUNT(' + refs + ')') : '0';
+        }
+        if (rows[10] && rows[10][6 + fh]) {
+          rows[10][6 + fh].formula = 'IF(' + colL + '8>0,' + colL + '4/' + colL + '8,"-")';
+          rows[10][6 + fh].xlsxValue = m.totalProjHrs[fh] > 0 ? (m.hourlyGcDisplay[fh] / m.totalProjHrs[fh]) : '-';
+          rows[10][6 + fh].xlsxNum = m.totalProjHrs[fh] > 0;
+          rows[10][6 + fh].numFmt = '0.0';
+        }
+        if (rows[15] && rows[15][6 + fh]) {
+          rows[15][6 + fh].formula = refs ? ('SUM(' + refs + ')') : '0';
+        }
+        if (rows[16] && rows[16][6 + fh]) {
+          rows[16][6 + fh].formula = refs ? ('SUM(' + refs + ')') : '0';
+        }
+      }
 
       // Right-side Targets, Metrics, CALL-IN, Crew Meal, and Signatures aligned on the exact same row grid!
       var targetNsDisplay = m.hasTargetNs ? fmtPhp(m.targetNs) : '-';
@@ -3830,68 +4059,67 @@
       var aveCheckDisplay = m.aveCheck !== null ? fmtPhp(m.aveCheck) : '#DIV/0!';
       var projLaborPctDisplay = m.projLaborPct !== null ? (m.projLaborPct.toFixed(2) + '%') : '0.00%';
 
-      // Targets (Rows 2..4 in AE=30, AF=31)
-      setCell(2, 30, { value: 'Target NS:', bold: true, align: 'right', padRight: 6 });
-      setCell(2, 31, { value: targetNsDisplay, fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
-      setCell(3, 30, { value: 'Target GS:', bold: true, align: 'right', padRight: 6 });
-      setCell(3, 31, { value: targetGsDisplay, fillCls: 'c-pnk', bold: true, align: 'right', boxed: true });
-      setCell(4, 30, { value: 'Target GC:', bold: true, align: 'right', padRight: 6 });
-      setCell(4, 31, { value: targetGcDisplay, fillCls: 'c-pnk', bold: true, align: 'right', boxed: true });
+      // Targets (Rows 2..4 in AF=31, AG=32)
+      setCell(2, 31, { value: 'Target NS:', bold: true, align: 'right', padRight: 6 });
+      setCell(2, 32, { value: targetNsDisplay, xlsxValue: m.hasTargetNs ? m.targetNs : '', xlsxNum: m.hasTargetNs, numFmt: '"Php"#,##0.00', fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
+      setCell(3, 31, { value: 'Target GS:', bold: true, align: 'right', padRight: 6 });
+      setCell(3, 32, { value: targetGsDisplay, formula: 'IF(AG3="","",AG3*1.12)', xlsxValue: m.hasTargetNs ? m.targetGs : '', xlsxNum: m.hasTargetNs, numFmt: '"Php"#,##0.00', fillCls: 'c-pnk', bold: true, align: 'right', boxed: true });
+      setCell(4, 31, { value: 'Target GC:', bold: true, align: 'right', padRight: 6 });
+      setCell(4, 32, { value: targetGcDisplay, formula: 'SUM(G4:AD4)', xlsxValue: m.targetGc, xlsxNum: true, numFmt: '#,##0', fillCls: 'c-pnk', bold: true, align: 'right', boxed: true });
 
-      // Metrics (Rows 6..19 in AE=30, AF=31)
-      setCell(6, 30, { value: 'AVE. CHECK', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(6, 31, { value: aveCheckDisplay, fillCls: 'c-yel', bold: true, align: 'center', boxed: true });
-      setCell(7, 30, { value: 'TOTAL VAR. HRS', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(7, 31, { value: m.totalVarHrs.toFixed(2), fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
-      setCell(8, 30, { value: 'TOTAL FIXED HRS.', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(8, 31, { value: m.totalFixedHrs.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
-      setCell(9, 30, { value: 'TOTAL CREW HRS.', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(9, 31, { value: m.totalCrewHrs.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
+      // Metrics (Rows 6..19 in AF=31, AG=32)
+      setCell(6, 31, { value: 'AVE. CHECK', bold: true, align: 'left' });
+      setCell(6, 32, { value: aveCheckDisplay, formula: 'IF(AG3="","",AG3/AG5)', xlsxValue: m.aveCheck !== null ? m.aveCheck : (m.hasTargetNs ? '#DIV/0!' : ''), xlsxNum: m.aveCheck !== null, numFmt: '"Php"#,##0.00', fillCls: 'c-yel', bold: true, align: 'center', boxed: true });
+      setCell(7, 31, { value: 'TOTAL VAR. HRS', bold: true, align: 'left' });
+      setCell(7, 32, { value: m.totalVarHrs.toFixed(2), formula: 'SUM(G16:AD16)', xlsxValue: m.totalVarHrs, xlsxNum: true, numFmt: '0.00', fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
+      setCell(8, 31, { value: 'TOTAL FIXED HRS.', bold: true, align: 'left' });
+      setCell(8, 32, { value: m.totalFixedHrs.toFixed(2), formula: 'AG10-AG8', xlsxValue: m.totalFixedHrs, xlsxNum: true, numFmt: '0.00', fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(9, 31, { value: 'TOTAL CREW HRS.', bold: true, align: 'left' });
+      setCell(9, 32, { value: m.totalCrewHrs.toFixed(2), formula: 'SUM(G8:AD8)', xlsxValue: m.totalCrewHrs, xlsxNum: true, numFmt: '0.00', fillCls: 'c-yel', align: 'right', boxed: true });
 
-      setCell(11, 30, { value: 'GCPCH VARIABLE', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(11, 31, { value: m.gcpchVar.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
-      setCell(12, 30, { value: 'GCPCH COMB.', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(12, 31, { value: m.gcpchComb.toFixed(2), fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(11, 31, { value: 'GCPCH VARIABLE', bold: true, align: 'left' });
+      setCell(11, 32, { value: m.gcpchVar.toFixed(2), formula: 'IF(AG8>0,AG5/AG8,0)', xlsxValue: m.gcpchVar, xlsxNum: true, numFmt: '0.00', fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(12, 31, { value: 'GCPCH COMB.', bold: true, align: 'left' });
+      setCell(12, 32, { value: m.gcpchComb.toFixed(2), formula: 'IF(AG10>0,AG5/AG10,0)', xlsxValue: m.gcpchComb, xlsxNum: true, numFmt: '0.00', fillCls: 'c-yel', align: 'right', boxed: true });
 
-      setCell(14, 30, { value: 'Night Differential', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(14, 31, { value: '0.00', fillCls: 'c-yel', align: 'right', boxed: true });
-      setCell(15, 30, { value: 'Additional Expense', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(15, 31, { value: '', fillCls: 'c-grn', align: 'right', boxed: true });
-      setCell(16, 30, { value: 'PROJ ACR', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(16, 31, { value: fmtPhp(m.projAcr), fillCls: 'c-yel', align: 'right', boxed: true });
-      setCell(17, 30, { value: 'PROJ LABOR', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(17, 31, { value: fmtPhp(m.projLabor), fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(14, 31, { value: 'Night Differential', bold: true, align: 'left' });
+      setCell(14, 32, { value: '0.00', xlsxValue: 0, xlsxNum: true, numFmt: '0.00', fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(15, 31, { value: 'Additional Expense', bold: true, align: 'left' });
+      setCell(15, 32, { value: '', xlsxValue: '', numFmt: '"Php"#,##0.00', fillCls: 'c-grn', align: 'right', boxed: true });
+      setCell(16, 31, { value: 'PROJ ACR', bold: true, align: 'left' });
+      setCell(16, 32, { value: fmtPhp(m.projAcr), xlsxValue: m.projAcr, xlsxNum: true, numFmt: '"Php"#,##0.00', fillCls: 'c-yel', align: 'right', boxed: true });
+      setCell(17, 31, { value: 'PROJ LABOR', bold: true, align: 'left' });
+      setCell(17, 32, { value: fmtPhp(m.projLabor), formula: 'AG10*AG17+SUM(AG15:AG16)', xlsxValue: m.projLabor, xlsxNum: true, numFmt: '"Php"#,##0.00', fillCls: 'c-yel', align: 'right', boxed: true });
 
-      setCell(19, 30, { value: 'PROJ LABOR', bold: true, align: 'left', padLeft: 12, indent: 2 });
-      setCell(19, 31, { value: projLaborPctDisplay, fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
+      setCell(19, 31, { value: 'PROJ LABOR', bold: true, align: 'left' });
+      setCell(19, 32, { value: projLaborPctDisplay, formula: 'IF(AND(ISNUMBER(AG3),AG3>0),AG18/AG3,0)', xlsxValue: m.projLaborPct !== null ? (m.projLaborPct / 100) : 0, xlsxNum: true, numFmt: '0.00%', fillCls: 'c-yel', bold: true, align: 'right', boxed: true });
 
-      // CALL-IN (Rows 22..28 in AF=31, cleanly aligned under Metrics value column!)
-      setCell(22, 31, { value: 'CALL-IN', bold: true, align: 'center', boxed: true });
+      // CALL-IN (Rows 22..28 in AG=32, cleanly aligned under Metrics value column!)
+      setCell(22, 32, { value: 'CALL-IN', bold: true, align: 'center', boxed: true });
       for (var ci = 1; ci <= 6; ci++) {
-        setCell(22 + ci, 31, { value: '', boxed: true });
+        setCell(22 + ci, 32, { value: '', boxed: true });
       }
 
-      // CREW MEAL & Signatures (Rows 6..20 in AH=33, cleanly separated by AG=32 spacer!)
-      setCell(6, 33, { value: '', fillCls: 'c-yel', boxed: true });
-      setCell(7, 33, { value: '', fillCls: 'c-pnk', boxed: true });
-      setCell(8, 33, { value: '', fillCls: 'c-pnk', boxed: true });
-      setCell(9, 33, { value: '', boxed: true });
-      setCell(10, 33, { value: 'CREW MEAL', fillCls: 'c-gry', bold: true, align: 'center', boxed: true });
-      setCell(11, 33, { value: '', boxed: true });
-      setCell(12, 33, { value: 'Meal A', bold: true, align: 'left', boxed: true });
-      setCell(13, 33, { value: 'Meal B', bold: true, align: 'left', boxed: true });
+      // CREW MEAL & Signatures (Rows 6..20 in AI=34, cleanly aligned with Metrics!)
+      setCell(6, 34, { value: '', fillCls: 'c-yel', boxed: true });
+      setCell(7, 34, { value: '', fillCls: 'c-pnk', boxed: true });
+      setCell(8, 34, { value: '', fillCls: 'c-pnk', boxed: true });
+      setCell(9, 34, { value: '', boxed: true });
+      setCell(10, 34, { value: 'CREW MEAL', fillCls: 'c-gry', bold: true, align: 'center', boxed: true });
+      setCell(11, 34, { value: '', boxed: true });
+      setCell(12, 34, { value: 'Meal A', bold: true, align: 'left', boxed: true });
+      setCell(13, 34, { value: 'Meal B', bold: true, align: 'left', boxed: true });
 
-      setCell(16, 33, { value: 'FRANCIS REJAY TADLE', bold: true, align: 'center', boxed: true });
-      setCell(17, 33, { value: 'Restaurant Manager', align: 'center', boxed: true });
-      setCell(19, 33, { value: 'LOUIEN FRANCO', bold: true, align: 'center', boxed: true });
-      setCell(20, 33, { value: 'Scheduling Manager', align: 'center', boxed: true });
+      setCell(16, 34, { value: 'FRANCIS REJAY TADLE', bold: true, align: 'center', boxed: true });
+      setCell(17, 34, { value: 'Restaurant Manager', align: 'center', boxed: true });
+      setCell(19, 34, { value: 'LOUIEN FRANCO', bold: true, align: 'center', boxed: true });
+      setCell(20, 34, { value: 'Scheduling Manager', align: 'center', boxed: true });
 
       // Ensure consistent row array lengths across the entire sheet
       for (var rr = 0; rr < rows.length; rr++) ensureRow(rr);
 
       return {
         colWidths: COL_WIDTHS,
-        colWidthsWch: COL_WCH,
         colCount: COL_COUNT,
         rows: rows,
         merges: merges,
@@ -3997,16 +4225,19 @@
           if (cell.fillCls === 'c-grn') color = '#FFFFFF';
           else if (cell.colorCls === 't-red') color = '#C92A2A';
           else if (cell.colorCls === 't-role-red') color = '#B91C1C';
+          var xVal = cell.xlsxValue !== undefined ? cell.xlsxValue : cell.value;
+          var xNum = cell.xlsxNum !== undefined ? !!cell.xlsxNum : !!cell.num;
           return {
-            value: cell.value !== undefined && cell.value !== null ? cell.value : '',
-            num: !!cell.num,
+            value: xVal !== undefined && xVal !== null ? xVal : '',
+            num: xNum,
+            formula: cell.formula || '',
+            numFmt: cell.numFmt || '',
             fill: fill,
             color: color,
             bold: !!cell.bold,
             italic: !!cell.italic,
             align: cell.align || 'left',
             valign: cell.valign || 'center',
-            indent: cell.indent || 0,
             fontSize: cell.fontSize || 10,
             borders: cell.boxed ? { t: true, b: true, l: true, r: true } : null
           };
@@ -4016,7 +4247,6 @@
       var sheetLabel = model.rawDate ? ('Sched ' + model.rawDate) : 'Full Schedule';
       var blob = window.CrewXlsxExport.generateBlob({
         sheetName: sheetLabel,
-        colWidthsWch: model.colWidthsWch,
         colWidthsPx: model.colWidths,
         rowHeightPt: 15,
         rows: xlsxRows,
@@ -4700,10 +4930,11 @@
         }
       }
 
-      if (key === 'ta' && recomputeHours()) updateHoursCells();
+      if ((key === 'ta' || key === 'role' || key === 'name') && recomputeHours()) updateHoursCells();
       saveData();
       fitSchedule();
       updateStats(); // targeted update — no full table rebuild on every cell edit
+      if (typeof updateScheduleTargetsUI === 'function') updateScheduleTargetsUI();
     });
 
     els.tbody.addEventListener('click', function (e) {
@@ -5243,7 +5474,7 @@
         if (dlg) return dlg;
         dlg = document.createElement('div');
         dlg.id = 'uiDialog';
-        dlg.className = 'fixed inset-0 z-[600] hidden items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]';
+        dlg.className = 'fixed inset-0 z-[600] hidden items-center justify-center bg-black/30 p-4';
         dlg.innerHTML =
           '<div role="alertdialog" aria-modal="true" aria-labelledby="uiDlgTitle" aria-describedby="uiDlgMsg" class="w-full max-w-[420px] overflow-hidden rounded bg-white shadow-2xl">' +
             '<div class="px-5 pb-4 pt-5"><h3 id="uiDlgTitle" class="text-[15px] font-bold text-gray-900"></h3>' +
@@ -5749,7 +5980,7 @@
     $('availForm').addEventListener('change', availFormChange);
     $('btnAvailClose').addEventListener('click', function () { closeAvailability(true); });
     $('btnAvailCancel').addEventListener('click', function () { closeAvailability(true); });
-    $('crewPickSearch').addEventListener('input', debounce(crewPickDraw, 90));
+    $('crewPickSearch').addEventListener('input', crewPickDraw);
     $('crewPickList').addEventListener('click', function (e) {
       var b = e.target.closest('[role="option"]');
       if (b) crewPickChoose(Number(b.dataset.i));
@@ -6040,6 +6271,7 @@
     function updateSaveStateLabel() {
       var lbl = $('scheduleSaveState');
       var btn = $('btnSaveSchedule');
+      var btnRetrieve = $('btnRetrieveSchedule');
       var btnLbl = $('saveScheduleLabel');
       var btnCopy = $('btnCopyReport');
       var btnSame = $('btnSameCrew');
@@ -6047,14 +6279,24 @@
       var store = window.CrewScheduleStore;
       var range = store ? store.getRange() : null;
       if (btnCopy) btnCopy.disabled = !range;
+      var scGroups = (store && range) ? store.getSameCrewGroups() : [];
       if (btnSame) {
-        var scGroups = (store && range) ? store.getSameCrewGroups() : [];
         btnSame.disabled = !range || range.days.length < 2;
         btnSame.classList.toggle('has-groups', scGroups.length > 0);
         if (btnSameLbl) btnSameLbl.textContent = scGroups.length ? ('Same People (' + scGroups.length + ')') : 'Same People';
       }
       var unsaved = range ? collectUnsavedDays() : [];
       if (btnLbl) btnLbl.textContent = unsaved.length > 1 ? ('Save (' + unsaved.length + ')') : 'Save';
+      if (btnRetrieve) {
+        var canRetrieveCurrent = !!(range && activeScheduleDate && (dirtyDays[activeScheduleDate] || loadDayDraft(activeScheduleDate)));
+        var canRetrievePrev = !!(range && activeScheduleDate && store && store.canUndoDay && store.canUndoDay(activeScheduleDate));
+        btnRetrieve.disabled = !canRetrieveCurrent && !canRetrievePrev;
+        btnRetrieve.title = canRetrieveCurrent
+          ? 'Retrieve saved schedule from the database (discard unsaved edits)'
+          : (canRetrievePrev
+            ? 'Retrieve previous saved schedule from the database'
+            : 'No saved database schedule to retrieve for this date');
+      }
       if (!btn) return;
       if (!range || !activeScheduleDate) {
         btn.disabled = true;
@@ -6081,29 +6323,44 @@
       return store.formatShort(range.start) + ' – ' + store.formatShort(range.end) + (compact ? '' : (' (' + n + ' days)'));
     }
 
+    function measureRightControlsWidth(rightBox) {
+      if (!rightBox) return 220;
+      var total = 0, count = 0;
+      for (var i = 0; i < rightBox.children.length; i++) {
+        var ch = rightBox.children[i];
+        var w = ch.offsetWidth || 0;
+        if (w > 0) {
+          total += w;
+          count++;
+        }
+      }
+      if (!count) return 220;
+      return total + (count - 1) * 6;
+    }
+
     function computeRangeBarLayout(totalDays) {
       var bar = $('scheduleRangeBar');
       var rangeBtn = $('btnScheduleRange');
       var rightBox = bar ? bar.querySelector('.schedule-range-right') : null;
       var w = window.innerWidth || 1200;
       var narrow = w <= 600;
-      var pillW = narrow ? 60 : 80;
-      var gap = narrow ? 4 : 6;
+      var pillW = narrow ? 60 : 72;
+      var gap = narrow ? 4 : 5;
       var step = pillW + gap;
-      var navW = totalDays > 2 ? (narrow ? 86 : 108) : 0; // arrows + readout + gaps + cushion
-      var measuredRight = rightBox ? Math.ceil(rightBox.getBoundingClientRect().width) : 0;
-      var rightW = w >= 640 ? Math.max(380, measuredRight || 410) : 0;
+      var navW = totalDays > 2 ? (narrow ? 86 : 96) : 0; // arrows + readout + gaps + cushion
+      var measuredRight = measureRightControlsWidth(rightBox);
+      var rightW = w >= 640 ? Math.max(160, measuredRight) : 0;
       var barCs = bar ? getComputedStyle(bar) : null;
       var padX = barCs ? (parseFloat(barCs.paddingLeft) || 0) + (parseFloat(barCs.paddingRight) || 0) : 32;
       var barInnerW = bar && bar.clientWidth ? Math.max(0, bar.clientWidth - padX) : 0;
-      var btnW = rangeBtn ? Math.ceil(rangeBtn.getBoundingClientRect().width) : (narrow ? 120 : 190);
+      var btnW = rangeBtn ? Math.ceil(rangeBtn.getBoundingClientRect().width) : (narrow ? 120 : 180);
       if (!barInnerW || !btnW) {
         var fallback = w < 640 ? 2 : w < 900 ? 3 : w < 1150 ? 4 : 5;
-        return { size: fallback, compact: w < 1200 };
+        return { size: fallback, compact: w < 760 };
       }
-      // Keep rangeBtn, pager (>= 3 items), and right save controls on one row only with clean breathing room.
-      var singleAvail = barInnerW - btnW - rightW - 28;
-      if (singleAvail >= navW + 3 * pillW + 2 * gap) {
+      // Keep rangeBtn, pager (>= 2 items), and right save controls on one row when they fit cleanly.
+      var singleAvail = barInnerW - btnW - rightW - 24;
+      if (w > 640 && singleAvail >= navW + 2 * pillW + gap) {
         var fitSingle = Math.min(7, Math.max(2, Math.floor((singleAvail - navW + gap) / step)));
         return { size: fitSingle, compact: false };
       }
@@ -6138,13 +6395,13 @@
         return;
       }
       strip.classList.remove('is-empty');
+      updateSaveStateLabel();
       var n = range.days.length;
       // Set range label first so rangeBtn.offsetWidth reflects the exact width at this viewport.
       rangeLbl.textContent = rangeLabelText(store, range, narrow);
       var layout = computeRangeBarLayout(n);
       var size = layout.size;
       if (bar) bar.classList.toggle('is-compact', !!layout.compact);
-      strip.style.setProperty('--day-cols', String(Math.min(size, n)));
       var totalPages = Math.max(1, Math.ceil(n / size));
       if (!keepPage && activeScheduleDate) {
         var activeIdx = range.days.indexOf(activeScheduleDate);
@@ -6153,8 +6410,7 @@
       if (dayPage < 0) dayPage = 0;
       if (dayPage >= totalPages) dayPage = totalPages - 1;
       var slice = range.days.slice(dayPage * size, (dayPage + 1) * size);
-      // Keep grid column count locked to `size` whenever paged so partial last pages keep exact widths.
-      strip.style.setProperty('--day-cols', String(totalPages > 1 ? size : n));
+      strip.style.setProperty('--day-cols', String(Math.max(1, slice.length)));
       var frag = document.createDocumentFragment();
       slice.forEach(function (dk) {
         var done = store.isCompleted(dk);
@@ -6659,6 +6915,82 @@
       });
     }
 
+    function applyScheduleStateForDay(dateKey, rec) {
+      if (rec) {
+        headerData = normalizeHeaderData(rec.header, dateKey);
+        data = JSON.parse(JSON.stringify(rec.rows));
+      } else {
+        headerData = normalizeHeaderData(defaultHeader, dateKey);
+        data = defaultScheduleRows();
+      }
+      syncScheduleTargetsInputs();
+      writeHeader();
+      writeData();
+    }
+
+    function retrieveCurrentScheduleDay(trigger) {
+      var store = window.CrewScheduleStore;
+      var range = store ? store.getRange() : null;
+      if (!store || !range || !activeScheduleDate) {
+        UI.toast('Set a schedule range first.');
+        openRangeModal(trigger || $('btnScheduleRange'));
+        return;
+      }
+      var dateKey = activeScheduleDate;
+      var hasUnsaved = !!(dirtyDays[dateKey] || loadDayDraft(dateKey));
+      if (hasUnsaved) {
+        var dbRec = store.dayRecord(dateKey);
+        clearDayDraft(dateKey);
+        delete dirtyDays[dateKey];
+        applyScheduleStateForDay(dateKey, dbRec);
+        renderScheduleRangeBar();
+        render();
+        UI.toast(dbRec
+          ? ('Retrieved saved schedule for ' + store.formatShort(dateKey) + ' from the database.')
+          : ('Retrieved database state — ' + store.formatShort(dateKey) + ' has no saved schedule yet.'));
+        return;
+      }
+      if (!store.canUndoDay || !store.canUndoDay(dateKey)) {
+        UI.toast('No saved schedule to retrieve for ' + store.formatShort(dateKey) + '.');
+        updateSaveStateLabel();
+        return;
+      }
+      UI.confirm({
+        title: 'Retrieve previous schedule from database?',
+        message: 'Retrieve the previous saved schedule in the database for ' + store.formatLong(dateKey) + '?',
+        okLabel: 'Retrieve from Database'
+      }).then(function (ok) {
+        if (!ok) {
+          if (trigger && trigger.isConnected && trigger.focus) trigger.focus();
+          return;
+        }
+        var btnRetrieve = $('btnRetrieveSchedule');
+        if (btnRetrieve) btnRetrieve.disabled = true;
+        store.undoDay(dateKey).then(function (res) {
+          clearDayDraft(dateKey);
+          delete dirtyDays[dateKey];
+          applyScheduleStateForDay(dateKey, res && res.record ? res.record : null);
+          if (trackingReady) renderTracking();
+          if (!store.isUnlocked(dateKey)) {
+            var next = store.firstUncompleted();
+            if (next) selectScheduleDay(next);
+            else { renderScheduleRangeBar(); render(); }
+          } else {
+            renderScheduleRangeBar();
+            render();
+          }
+          UI.toast((res && res.cleared)
+            ? ('Retrieved previous state — ' + store.formatShort(dateKey) + ' reverted to uncompleted in database.')
+            : ('Retrieved previous database schedule for ' + store.formatShort(dateKey) + '.'));
+        }).catch(function (err) {
+          console.error(err);
+          UI.toast((err && err.message) || 'Could not retrieve schedule day. Check the internet connection.');
+        }).finally(function () {
+          updateSaveStateLabel();
+        });
+      });
+    }
+
     var saveChoiceTrigger = null;
     function openSaveChoiceModal(trigger) {
       var store = window.CrewScheduleStore;
@@ -6970,10 +7302,13 @@
 
     (function wireScheduleRange() {
       var btnRange = $('btnScheduleRange');
+      var btnRangeActions = $('btnRangeActions');
+      var rangeActionsPanel = $('rangeActionsPanel');
       var btnSameCrew = $('btnSameCrew');
       var strip = $('scheduleDayStrip');
       var btnPrev = $('btnDayPrev');
       var btnNext = $('btnDayNext');
+      var btnRetrieve = $('btnRetrieveSchedule');
       var btnSave = $('btnSaveSchedule');
       var btnCopy = $('btnCopyReport');
       var btnSync = $('btnSyncRestDays');
@@ -6982,8 +7317,26 @@
       var sameCrewOv = $('sameCrewOverlay');
       var reportOv = $('reportOverlay');
       var saveChoiceOv = $('saveChoiceOverlay');
-      if (btnRange) btnRange.addEventListener('click', function () { openRangeModal(btnRange); });
-      if (btnSameCrew) btnSameCrew.addEventListener('click', function () { openSameCrewModal(btnSameCrew); });
+      function setRangeActionsMenu(open, restoreFocus) {
+        if (!rangeActionsPanel || !btnRangeActions) return;
+        rangeActionsPanel.hidden = !open;
+        btnRangeActions.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open && restoreFocus) btnRangeActions.focus();
+      }
+      if (btnRangeActions && rangeActionsPanel) {
+        btnRangeActions.addEventListener('click', function (e) {
+          e.stopPropagation();
+          setRangeActionsMenu(rangeActionsPanel.hidden);
+        });
+        document.addEventListener('click', function (e) {
+          if (!rangeActionsPanel.hidden && !e.target.closest('.range-actions-menu')) setRangeActionsMenu(false, false);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !rangeActionsPanel.hidden) setRangeActionsMenu(false, true);
+        });
+      }
+      if (btnRange) btnRange.addEventListener('click', function () { setRangeActionsMenu(false, false); openRangeModal(btnRange); });
+      if (btnSameCrew) btnSameCrew.addEventListener('click', function () { setRangeActionsMenu(false, false); openSameCrewModal(btnRangeActions || btnSameCrew); });
       if (sameCrewOv) {
         els.sameCrewOverlay = sameCrewOv;
         $('btnSameCrewClose').addEventListener('click', function () { closeSameCrewModal(true); });
@@ -7026,9 +7379,10 @@
         });
         sameCrewOv.addEventListener('click', function (e) { if (e.target === sameCrewOv) closeSameCrewModal(true); });
       }
-      if (btnSave) btnSave.addEventListener('click', function () { openSaveChoiceModal(btnSave); });
-      if (btnCopy) btnCopy.addEventListener('click', function () { copyScheduleReport(btnCopy); });
-      if (btnSync) btnSync.addEventListener('click', function () { syncRestDaysFromRange(btnSync); });
+      if (btnRetrieve) btnRetrieve.addEventListener('click', function () { setRangeActionsMenu(false, false); retrieveCurrentScheduleDay(btnRangeActions || btnRetrieve); });
+      if (btnSave) btnSave.addEventListener('click', function () { setRangeActionsMenu(false, false); openSaveChoiceModal(btnSave); });
+      if (btnCopy) btnCopy.addEventListener('click', function () { setRangeActionsMenu(false, false); copyScheduleReport(btnRangeActions || btnCopy); });
+      if (btnSync) btnSync.addEventListener('click', function () { setRangeActionsMenu(false, false); syncRestDaysFromRange(btnRangeActions || btnSync); });
       if (btnTrackSync) btnTrackSync.addEventListener('click', function () { syncRestDaysFromRange(btnTrackSync); });
       if (saveChoiceOv) {
         $('btnSaveChoiceClose').addEventListener('click', function () { closeSaveChoiceModal(true); });

@@ -206,6 +206,80 @@
     return out;
   }
 
+  var MAX_UNDO_PER_DAY = 10;
+
+  function normalizeUndoStack(dateKey, raw) {
+    if (!isIso(dateKey) || !raw) return [];
+    var arr = Array.isArray(raw)
+      ? raw
+      : (typeof raw === 'object'
+        ? Object.keys(raw).sort(function (a, b) { return Number(a) - Number(b); }).map(function (k) { return raw[k]; })
+        : []);
+    var out = [];
+    arr.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var savedAt = Number(item.savedAt) || 0;
+      if (item.empty) {
+        out.push({ empty: true, savedAt: savedAt });
+      } else if (item.record) {
+        var norm = normalizeDay(dateKey, item.record);
+        if (norm) out.push({ empty: false, record: norm, savedAt: savedAt });
+      }
+    });
+    if (out.length > MAX_UNDO_PER_DAY) out = out.slice(out.length - MAX_UNDO_PER_DAY);
+    return out;
+  }
+
+  function normalizeUndoMap(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (dk) {
+      if (!isIso(dk)) return;
+      var stack = normalizeUndoStack(dk, raw[dk]);
+      if (stack.length) out[dk] = stack;
+    });
+    return out;
+  }
+
+  function recordToFb(dateKey, rec) {
+    if (!rec || typeof rec !== 'object') return null;
+    var plottedFb = {};
+    if (rec.plotted && typeof rec.plotted === 'object') {
+      Object.keys(rec.plotted).forEach(function (pk) {
+        if (rec.plotted[pk]) plottedFb[safeFbKey(pk)] = true;
+      });
+    }
+    var hdr = (rec.header && typeof rec.header === 'object') ? rec.header : {};
+    return {
+      date: dateKey,
+      completed: rec.completed !== false,
+      completedAt: Number(rec.completedAt) || 0,
+      header: {
+        date: dateKey,
+        micOpen: String(hdr.micOpen || ''),
+        micClose: String(hdr.micClose || ''),
+        cmOpen: String(hdr.cmOpen || ''),
+        cmClose: String(hdr.cmClose || ''),
+        targetNs: normalizeTargetNs(hdr.targetNs),
+        hourlyGc: normalizeHourlyGc(hdr.hourlyGc)
+      },
+      rows: Array.isArray(rec.rows) ? JSON.parse(JSON.stringify(rec.rows)) : [],
+      plotted: plottedFb
+    };
+  }
+
+  function undoStackToFb(dateKey, stack) {
+    if (!Array.isArray(stack) || !stack.length) return null;
+    return stack.map(function (item) {
+      if (item.empty) return { empty: true, savedAt: Number(item.savedAt) || 0 };
+      return {
+        empty: false,
+        savedAt: Number(item.savedAt) || 0,
+        record: recordToFb(dateKey, item.record)
+      };
+    });
+  }
+
   function normalizeRangeEntry(node) {
     if (!node || typeof node !== 'object') return null;
     var fromKey = isIso(node.from) ? node.from : (isIso(node.start) ? node.start : '');
@@ -217,6 +291,7 @@
       to: toKey,
       updatedAt: Number(node.updatedAt) || 0,
       days: {},
+      undo: normalizeUndoMap(node.undo),
       sameCrewGroups: normalizeSameCrewGroups(node.sameCrewGroups, rangeDays)
     };
     // Date keys live directly under range/{id}/{YYYY-MM-DD}; also read nested days/{YYYY-MM-DD} if present.
@@ -363,6 +438,7 @@
       to: endKey,
       updatedAt: now,
       days: existing ? existing.days : {},
+      undo: (existing && existing.undo) ? existing.undo : {},
       sameCrewGroups: nextSameGroups
     };
     state.activeId = targetId;
@@ -530,6 +606,20 @@
     };
   }
 
+  function pushUndoSnapshot(targetId, dateKey, prevRec, now, isCleared) {
+    if (!prevRec && isCleared) return null;
+    var rangeEntry = state.ranges[targetId];
+    if (!rangeEntry) return null;
+    if (!rangeEntry.undo) rangeEntry.undo = {};
+    var stack = Array.isArray(rangeEntry.undo[dateKey]) ? rangeEntry.undo[dateKey].slice() : [];
+    stack.push(prevRec
+      ? { empty: false, record: JSON.parse(JSON.stringify(prevRec)), savedAt: now }
+      : { empty: true, savedAt: now });
+    if (stack.length > MAX_UNDO_PER_DAY) stack = stack.slice(stack.length - MAX_UNDO_PER_DAY);
+    rangeEntry.undo[dateKey] = stack;
+    return stack;
+  }
+
   function saveDay(dateKey, payload) {
     if (!isIso(dateKey)) return Promise.reject(new Error('Invalid schedule date'));
     var r = getRange();
@@ -544,11 +634,15 @@
 
     var targetId = r.id;
     if (!state.ranges[targetId]) {
-      state.ranges[targetId] = { from: r.from, to: r.to, updatedAt: now, days: {} };
+      state.ranges[targetId] = { from: r.from, to: r.to, updatedAt: now, days: {}, undo: {} };
     }
+    if (!state.ranges[targetId].days) state.ranges[targetId].days = {};
+    var prevRec = state.ranges[targetId].days[dateKey] || null;
+    var nextUndoStack = pushUndoSnapshot(targetId, dateKey, prevRec, now, !!built.cleared);
+
     var resultRec;
     if (built.cleared) {
-      if (state.ranges[targetId].days) delete state.ranges[targetId].days[dateKey];
+      delete state.ranges[targetId].days[dateKey];
       resultRec = { date: dateKey, completed: false, cleared: true };
     } else {
       state.ranges[targetId].days[dateKey] = built.local;
@@ -566,6 +660,9 @@
     updates['range/' + targetId + '/to'] = r.to;
     updates['range/' + targetId + '/updatedAt'] = now;
     updates['range/' + targetId + '/' + dateKey] = built.cleared ? null : built.fb;
+    if (nextUndoStack) {
+      updates['range/' + targetId + '/undo/' + dateKey] = undoStackToFb(dateKey, nextUndoStack);
+    }
     return ref.update(updates).then(function () { return resultRec; });
   }
 
@@ -611,8 +708,9 @@
 
     var targetId = r.id;
     if (!state.ranges[targetId]) {
-      state.ranges[targetId] = { from: r.from, to: r.to, updatedAt: now, days: {} };
+      state.ranges[targetId] = { from: r.from, to: r.to, updatedAt: now, days: {}, undo: {} };
     }
+    if (!state.ranges[targetId].days) state.ranges[targetId].days = {};
     var updates = {};
     updates['activeId'] = targetId;
     updates['range/' + targetId + '/from'] = r.from;
@@ -621,8 +719,13 @@
 
     var savedRecords = [];
     builtList.forEach(function (entry) {
+      var prevRec = state.ranges[targetId].days[entry.dateKey] || null;
+      var nextUndoStack = pushUndoSnapshot(targetId, entry.dateKey, prevRec, now, !!entry.built.cleared);
+      if (nextUndoStack) {
+        updates['range/' + targetId + '/undo/' + entry.dateKey] = undoStackToFb(entry.dateKey, nextUndoStack);
+      }
       if (entry.built.cleared) {
-        if (state.ranges[targetId].days) delete state.ranges[targetId].days[entry.dateKey];
+        delete state.ranges[targetId].days[entry.dateKey];
         updates['range/' + targetId + '/' + entry.dateKey] = null;
         savedRecords.push({ date: entry.dateKey, completed: false, cleared: true });
       } else {
@@ -638,6 +741,57 @@
 
     if (!ref) return Promise.resolve(savedRecords);
     return ref.update(updates).then(function () { return savedRecords; });
+  }
+
+  function canUndoDay(dateKey) {
+    if (!isIso(dateKey) || !state.activeId || !state.ranges[state.activeId]) return false;
+    var undoMap = state.ranges[state.activeId].undo;
+    var stack = undoMap && undoMap[dateKey];
+    return Array.isArray(stack) && stack.length > 0;
+  }
+
+  function undoDay(dateKey) {
+    if (!isIso(dateKey)) return Promise.reject(new Error('Invalid schedule date'));
+    var r = getRange();
+    if (!r) return Promise.reject(new Error('Set a schedule range first.'));
+    var entry = state.ranges[r.id];
+    var stack = (entry && entry.undo && Array.isArray(entry.undo[dateKey])) ? entry.undo[dateKey].slice() : [];
+    if (!stack.length) return Promise.reject(new Error('No saved database history to undo for ' + formatShort(dateKey)));
+
+    var snap = stack.pop();
+    var now = Date.now();
+    if (!entry.days) entry.days = {};
+    if (stack.length) entry.undo[dateKey] = stack;
+    else delete entry.undo[dateKey];
+
+    var result;
+    var fbDay = null;
+    if (snap.empty || !snap.record) {
+      delete entry.days[dateKey];
+      result = { date: dateKey, restored: false, cleared: true, record: null };
+    } else {
+      var restored = normalizeDay(dateKey, snap.record);
+      if (!restored) {
+        delete entry.days[dateKey];
+        result = { date: dateKey, restored: false, cleared: true, record: null };
+      } else {
+        entry.days[dateKey] = restored;
+        fbDay = recordToFb(dateKey, restored);
+        result = { date: dateKey, restored: true, cleared: false, record: JSON.parse(JSON.stringify(restored)) };
+      }
+    }
+    entry.updatedAt = now;
+    rebuildDaysIndex();
+    writeCache();
+    notify();
+
+    if (!ref) return Promise.resolve(result);
+    var updates = {};
+    updates['activeId'] = r.id;
+    updates['range/' + r.id + '/updatedAt'] = now;
+    updates['range/' + r.id + '/' + dateKey] = fbDay;
+    updates['range/' + r.id + '/undo/' + dateKey] = stack.length ? undoStackToFb(dateKey, stack) : null;
+    return ref.update(updates).then(function () { return result; });
   }
 
   function latestCompletedDate() {
@@ -800,6 +954,8 @@
     blockingDateFor: blockingDateFor,
     saveDay: saveDay,
     saveManyDays: saveManyDays,
+    canUndoDay: canUndoDay,
+    undoDay: undoDay,
     latestCompletedDate: latestCompletedDate,
     isPlottedOn: isPlottedOn,
     priorStreakBefore: priorStreakBefore,

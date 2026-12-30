@@ -56,7 +56,7 @@
 </div>
 </div>
 <!-- SIDEBAR -->
-<aside aria-label="Crew scheduler navigation" class="sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-white transition-transform duration-200 w-[min(var(--sidebar-w),calc(100vw-64px))]" id="sidebar">
+<aside aria-label="Crew scheduler navigation" class="sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-white w-[min(var(--sidebar-w),calc(100vw-64px))]" id="sidebar">
 <div class="flex h-[56px] shrink-0 items-center gap-2.5 border-b border-line px-[18px]">
 <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-[linear-gradient(to_bottom_right,#374151,#111827)] text-[13px] font-extrabold text-white shadow-sm">CS</div>
 <div>
@@ -67,22 +67,22 @@
 <nav aria-label="Main navigation" class="sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 py-3.5">
 <div class="nav-title mb-1.5 mt-3 px-2 text-xs font-medium text-ink-3">Navigation</div>
 <div class="space-y-1">
-<button aria-controls="tableCard" aria-current="page" class="nav-btn active flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-gray-100 text-left justify-start" id="navSchedule" type="button">
+<button aria-controls="tableCard" aria-current="page" class="nav-btn active flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 hover:bg-gray-100 text-left justify-start" id="navSchedule" type="button">
 <span aria-hidden="true" class="nav-icon flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-3"><i data-lucide="clipboard-list"></i></span><span>Daily Schedule</span>
 </button>
-<button aria-controls="scheduleTargetsPane" class="nav-btn nav-sub-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded pl-7 pr-2.5 text-[13px] font-medium text-ink-3 transition-colors hover:bg-gray-100 text-left justify-start" id="navScheduleTargets" type="button">
+<button aria-controls="scheduleTargetsPane" class="nav-btn nav-sub-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded pl-7 pr-2.5 text-[13px] font-medium text-ink-3 hover:bg-gray-100 text-left justify-start" id="navScheduleTargets" type="button">
 <span aria-hidden="true" class="nav-icon flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-3"><i data-lucide="sliders-horizontal"></i></span><span>Targets &amp; GC</span>
 </button>
-<button aria-controls="directoryCard" class="nav-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-gray-100 text-left justify-start" id="navDirectory" type="button">
+<button aria-controls="directoryCard" class="nav-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 hover:bg-gray-100 text-left justify-start" id="navDirectory" type="button">
 <span aria-hidden="true" class="nav-icon flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-3"><i data-lucide="users"></i></span><span>Crew Directory</span>
 </button>
-<button aria-controls="schedulerCard" class="nav-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-gray-100 text-left justify-start" id="navScheduler" type="button">
+<button aria-controls="schedulerCard" class="nav-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 hover:bg-gray-100 text-left justify-start" id="navScheduler" type="button">
 <span aria-hidden="true" class="nav-icon flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-3"><i data-lucide="calendar-check"></i></span><span>TA of Crew</span>
 </button>
-<button aria-controls="trackingCard" class="nav-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-gray-100 text-left justify-start" id="navTracking" type="button">
+<button aria-controls="trackingCard" class="nav-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 hover:bg-gray-100 text-left justify-start" id="navTracking" type="button">
 <span aria-hidden="true" class="nav-icon flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-3"><i data-lucide="activity"></i></span><span>Tracking</span>
 </button>
-<button aria-controls="eventsCard" class="nav-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 transition-colors hover:bg-gray-100 text-left justify-start" id="navEvents" type="button">
+<button aria-controls="eventsCard" class="nav-btn flex h-control w-full min-w-0 items-center gap-2.5 rounded px-2.5 text-[13px] font-medium text-ink-2 hover:bg-gray-100 text-left justify-start" id="navEvents" type="button">
 <span aria-hidden="true" class="nav-icon flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-ink-3"><i data-lucide="calendar"></i></span><span>Events</span>
 </button>
 </div>
@@ -104,7 +104,7 @@
 <main class="main flex min-w-0 flex-1 flex-col ml-0 nav:ml-[var(--sidebar-w)]" id="mainContent" tabindex="-1">
 <header class="topbar z-20 flex h-[56px] shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-5">
 <div class="flex min-w-0 items-center gap-3.5">
-<button aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation" class="hidden shrink-0 items-center justify-center rounded-sm border border-line bg-white text-base transition hover:bg-gray-50 max-nav:inline-flex ui-icon-button" id="hamburger" type="button"><i data-lucide="menu"></i></button>
+<button aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation" class="hidden shrink-0 items-center justify-center rounded-sm border border-line bg-white text-base hover:bg-gray-50 max-nav:inline-flex ui-icon-button" id="hamburger" type="button"><i data-lucide="menu"></i></button>
 <div class="min-w-0">
 <h1 class="truncate text-[15px] font-bold leading-tight" id="pageTitle">Daily Crew Schedule</h1>
 <p class="mt-0.5 text-[11px] text-ink-3" hidden="" id="pageSubtitle">Click any cell to edit inline</p>
@@ -119,20 +119,20 @@
 <section aria-label="Scheduler workspace" class="content flex min-h-0 flex-1 flex-col p-5 max-nav:p-4">
 <section aria-label="Daily crew schedule" class="card flex min-h-0 flex-1 flex-col overflow-hidden border border-line bg-white shadow-card rounded-lg" id="tableCard">
 <header class="card-head relative z-10 shrink-0 border-b border-line bg-white">
-<div class="card-head-top schedule-card-head crew-view-header flex shrink-0 flex-col px-4 pt-3.5 pb-3.5 sm:px-5"><div class="schedule-head-title-row flex min-w-0 flex-wrap items-center justify-between gap-2"><div class="min-w-0"><h2 class="font-semibold truncate text-ui-title text-ui-title">Daily Crew Schedule</h2><p class="sub text-ink-3 mt-1 truncate text-ui">Set a schedule range, complete each day in order, then assign crew</p></div><div aria-label="Daily schedule sections" class="schedule-subtabs" role="tablist"><button aria-controls="scheduleGridPane" aria-selected="true" class="schedule-subtab is-active" id="tabScheduleGrid" role="tab" type="button">Schedule</button><button aria-controls="scheduleTargetsPane" aria-selected="false" class="schedule-subtab" id="tabScheduleTargets" role="tab" type="button">Targets &amp; GC</button></div></div><div class="crew-toolbar mt-2.5 flex min-w-0 flex-nowrap items-center justify-between gap-2"><div class="crew-toolbar-left flex min-w-0 flex-1 items-center gap-2"><span class="inline-flex shrink-0 items-center whitespace-nowrap rounded bg-gray-100 px-2.5 text-[12px] font-medium text-ink-2" id="tableBadge">0 rows</span><label class="search crew-toolbar-search flex min-w-0 flex-1 items-center gap-1.5 rounded border border-line bg-white" id="scheduleSearchLabel">
+<div class="card-head-top schedule-card-head crew-view-header flex shrink-0 flex-col px-4 pt-3.5 pb-3.5 sm:px-5"><div class="schedule-head-title-row flex min-w-0 flex-col items-stretch gap-2.5"><div class="min-w-0 text-left"><h2 class="font-semibold truncate text-ui-title text-ui-title">Daily Crew Schedule</h2><p class="sub text-ink-3 mt-1 truncate text-ui">Set a schedule range, complete each day in order, then assign crew</p></div><div aria-label="Daily schedule sections" class="schedule-subtabs" role="tablist"><button aria-controls="scheduleGridPane" aria-selected="true" class="schedule-subtab is-active" id="tabScheduleGrid" role="tab" type="button">Schedule</button><button aria-controls="scheduleTargetsPane" aria-selected="false" class="schedule-subtab" id="tabScheduleTargets" role="tab" type="button">Targets &amp; GC</button></div></div><div class="crew-toolbar mt-2.5 flex min-w-0 flex-nowrap items-center justify-between gap-2"><div class="crew-toolbar-left flex min-w-0 flex-1 items-center gap-2"><span class="inline-flex shrink-0 items-center whitespace-nowrap rounded bg-gray-100 px-2.5 text-[12px] font-medium text-ink-2" id="tableBadge">0 rows</span><label class="search crew-toolbar-search flex min-w-0 flex-1 items-center gap-1.5 rounded border border-line bg-white" id="scheduleSearchLabel">
 <span aria-hidden="true" class="text-ink-3"><i data-lucide="search"></i></span>
 <input aria-label="Search daily schedule crew" autocomplete="off" class="w-[180px] bg-transparent text-[13px] placeholder:text-ink-3 min-w-0 max-w-full" id="searchInput" placeholder="Search crew..." type="text"/>
 </label></div><div class="schedule-card-actions crew-toolbar-right flex shrink-0 items-center justify-end gap-1.5">
-<button aria-controls="dayEventsOverlay" aria-expanded="false" aria-haspopup="dialog" aria-label="Store events on this date: none" class="btn-schedule-events ui-icon-button relative inline-flex shrink-0 items-center justify-center rounded border border-line bg-white text-ink-2 transition-all hover:bg-gray-100" id="btnScheduleEvents" title="Store events on this date" type="button">
+<button aria-controls="dayEventsOverlay" aria-expanded="false" aria-haspopup="dialog" aria-label="Store events on this date: none" class="btn-schedule-events ui-icon-button relative inline-flex shrink-0 items-center justify-center rounded border border-line bg-white text-ink-2 hover:bg-gray-100" id="btnScheduleEvents" title="Store events on this date" type="button">
 <span aria-hidden="true"><i data-lucide="calendar"></i></span>
 <span aria-hidden="true" class="ev-badge-count" id="evBadge" hidden="">0</span>
 </button>
-<button aria-controls="roCrewOverlay" aria-expanded="false" aria-haspopup="dialog" aria-label="Not available at this time: no requests for this date" class="btn-request-off ui-icon-button relative inline-flex shrink-0 items-center justify-center rounded border border-line bg-white text-ink-2 transition-all hover:bg-gray-100" id="btnRequestOff" title="Not available at this time" type="button">
+<button aria-controls="roCrewOverlay" aria-expanded="false" aria-haspopup="dialog" aria-label="Not available at this time: no requests for this date" class="btn-request-off ui-icon-button relative inline-flex shrink-0 items-center justify-center rounded border border-line bg-white text-ink-2 hover:bg-gray-100" id="btnRequestOff" title="Not available at this time" type="button">
 <span aria-hidden="true"><i data-lucide="user-x"></i></span>
 <span aria-hidden="true" class="ro-badge-count" id="roBadge" hidden="">0</span>
 </button>
 <div class="dir-menu relative shrink-0">
-<button aria-controls="scheduleMenuPanel" aria-expanded="false" aria-haspopup="menu" aria-label="Schedule export options" class="dir-menu-btn inline-flex items-center justify-center rounded border border-line bg-white text-ink-2 transition-all hover:bg-gray-100 ui-icon-button" id="btnScheduleMenu" type="button"><i data-lucide="ellipsis-vertical"></i></button>
+<button aria-controls="scheduleMenuPanel" aria-expanded="false" aria-haspopup="menu" aria-label="Schedule export options" class="dir-menu-btn inline-flex items-center justify-center rounded border border-line bg-white text-ink-2 hover:bg-gray-100 ui-icon-button" id="btnScheduleMenu" type="button"><i data-lucide="ellipsis-vertical"></i></button>
 <div aria-label="Schedule menu" class="dir-menu-panel" hidden="" id="scheduleMenuPanel" role="menu">
 <button id="btnScheduleCopyReport" role="menuitem" title="Copy a simple schedule summary report with crew portal link" type="button">Copy Report</button>
 <button id="btnScheduleAddGroup" role="menuitem" title="Add a new group to the end of the schedule" type="button">Add Group</button>
@@ -147,7 +147,7 @@
 </div></div></div>
 <div class="schedule-range-bar flex flex-wrap items-center justify-between gap-2 border-t border-line-soft bg-gray-50 px-4 py-2 sm:px-5" id="scheduleRangeBar">
 <div class="schedule-range-left flex min-w-0 flex-1 flex-wrap items-center gap-2">
-<button aria-controls="rangeOverlay" aria-haspopup="dialog" class="inline-flex h-control shrink-0 items-center gap-1.5 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-gray-100" id="btnScheduleRange" title="Set schedule start and end dates" type="button"><i data-lucide="calendar"></i><span id="scheduleRangeLabel">Set schedule range</span></button>
+<button aria-controls="rangeOverlay" aria-haspopup="dialog" class="inline-flex h-control shrink-0 items-center gap-1.5 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink hover:bg-gray-100" id="btnScheduleRange" title="Set schedule start and end dates" type="button"><i data-lucide="calendar"></i><span id="scheduleRangeLabel">Set schedule range</span></button>
 <div class="schedule-day-pager flex min-w-0 items-center gap-1.5" id="scheduleDayPager">
 <button aria-label="Previous schedule days" class="day-nav-btn" hidden="" id="btnDayPrev" title="Previous days" type="button"><i data-lucide="chevron-left"></i></button>
 <div aria-label="Schedule days" class="schedule-day-strip min-w-0" id="scheduleDayStrip" role="tablist"></div>
@@ -157,10 +157,16 @@
 </div>
 <div class="schedule-range-right flex shrink-0 flex-wrap items-center justify-end gap-1.5">
 <span class="text-[11px] text-ink-3 hidden sm:inline" id="scheduleSaveState"></span>
-<button aria-controls="sameCrewOverlay" aria-haspopup="dialog" class="inline-flex h-control shrink-0 items-center gap-1.5 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40" id="btnSameCrew" title="Link 2 or more dates to share the same people list" type="button"><i data-lucide="users"></i><span id="sameCrewBtnLabel">Same People</span></button>
-<button class="inline-flex h-control shrink-0 items-center gap-1.5 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40" id="btnCopyReport" title="Copy a simple schedule summary report with crew portal link" type="button"><i data-lucide="copy"></i><span>Copy Report</span></button>
-<button class="inline-flex h-control shrink-0 items-center gap-1.5 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40" id="btnSyncRestDays" title="Update crew last rest days to the latest from this range and reset the schedule range" type="button"><i data-lucide="calendar-check"></i><span>Update RD and Reset</span></button>
-<button aria-controls="saveChoiceOverlay" aria-haspopup="dialog" class="inline-flex h-control shrink-0 items-center gap-1.5 rounded bg-brand px-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40" id="btnSaveSchedule" title="Save active day or all unsaved days" type="button"><i data-lucide="save"></i><span id="saveScheduleLabel">Save</span></button>
+<div class="range-actions-menu relative shrink-0">
+<button aria-controls="rangeActionsPanel" aria-expanded="false" aria-haspopup="menu" class="inline-flex h-control shrink-0 items-center gap-1.5 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink hover:bg-gray-100" id="btnRangeActions" title="Schedule tools and actions" type="button"><span id="rangeActionsLabel">Actions</span><i data-lucide="chevron-down"></i></button>
+<div aria-label="Schedule actions" class="dir-menu-panel range-actions-panel" hidden="" id="rangeActionsPanel" role="menu">
+<button aria-controls="sameCrewOverlay" aria-haspopup="dialog" id="btnSameCrew" role="menuitem" title="Link 2 or more dates to share the same people list" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="users"></i><span id="sameCrewBtnLabel">Same People</span></span></button>
+<button id="btnCopyReport" role="menuitem" title="Copy a simple schedule summary report with crew portal link" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="copy"></i><span>Copy Report</span></span></button>
+<button id="btnRetrieveSchedule" role="menuitem" title="Retrieve saved schedule from the database" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="rotate-ccw"></i><span>Retrieve</span></span></button>
+<button id="btnSyncRestDays" role="menuitem" title="Update crew last rest days to the latest from this range and reset the schedule range" type="button"><span class="inline-flex items-center gap-2"><i data-lucide="calendar-check"></i><span>Update RD and Reset</span></span></button>
+</div>
+</div>
+<button aria-controls="saveChoiceOverlay" aria-haspopup="dialog" class="inline-flex h-control shrink-0 items-center gap-1.5 rounded bg-brand px-2.5 text-[12px] font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40" id="btnSaveSchedule" title="Save active day or all unsaved days" type="button"><i data-lucide="save"></i><span id="saveScheduleLabel">Save</span></button>
 </div>
 </div>
 </header>
@@ -189,7 +195,8 @@
 <span class="text-ink-3 font-medium">Php</span>
 <input aria-label="Target Net Sales in pesos" autocomplete="off" class="targets-ns-input w-[116px] bg-transparent text-right font-semibold tabular-nums text-ink outline-none" id="inputTargetNs" inputmode="decimal" min="0" placeholder="0.00" step="0.01" type="number"/>
 </label>
-<button class="inline-flex h-control items-center gap-1 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink-2 transition-colors hover:bg-gray-100" id="btnClearHourlyGc" title="Clear all 24 hourly GC inputs for the active day" type="button">Clear GC</button>
+<button class="inline-flex h-control items-center gap-1 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink-2 hover:bg-gray-100" id="btnPasteHourlyGc" title="Paste forecast table from clipboard to fill hourly GC (10:00 AM + 10:30 AM combined into 10AM)" type="button"><i data-lucide="clipboard-paste"></i><span>Paste GC</span></button>
+<button class="inline-flex h-control items-center gap-1 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink-2 hover:bg-gray-100" id="btnClearHourlyGc" title="Clear all 24 hourly GC inputs for the active day" type="button">Clear GC</button>
 </div>
 </div>
 <div aria-live="polite" class="targets-kpis-grid mt-4" id="targetsKpisGrid">
@@ -239,7 +246,7 @@
 <div class="dir-actions crew-toolbar-right flex shrink-0 items-center justify-end gap-1.5">
 <button aria-controls="addPersonOverlay" aria-haspopup="dialog" class="schedule-action border-line bg-white text-ink hover:bg-gray-100 ui-action" id="btnAddPerson" type="button">+ Add Person</button>
 <div class="dir-menu relative shrink-0">
-<button aria-controls="directoryMenuPanel" aria-expanded="false" aria-haspopup="menu" aria-label="Crew names import and export" class="dir-menu-btn inline-flex items-center justify-center rounded border border-line bg-white text-ink-2 transition-all hover:bg-gray-100 ui-icon-button" id="btnDirectoryMenu" type="button"><i data-lucide="ellipsis-vertical"></i></button>
+<button aria-controls="directoryMenuPanel" aria-expanded="false" aria-haspopup="menu" aria-label="Crew names import and export" class="dir-menu-btn inline-flex items-center justify-center rounded border border-line bg-white text-ink-2 hover:bg-gray-100 ui-icon-button" id="btnDirectoryMenu" type="button"><i data-lucide="ellipsis-vertical"></i></button>
 <div aria-label="Crew names" class="dir-menu-panel" hidden="" id="directoryMenuPanel" role="menu">
 <button id="btnDirectoryNamesImport" role="menuitem" type="button">Import crew names</button>
 <button id="btnDirectoryNamesExport" role="menuitem" type="button">Export crew names</button>
@@ -311,7 +318,7 @@
 <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="16"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
 <span class="sr-only">Search tracking crew</span>
 <input aria-label="Search tracking crew by nickname, name or group" autocomplete="off" class="h-control min-w-0 max-w-full pl-8 pr-2.5 text-[12.5px] leading-[18px] w-full" id="trackingSearch" placeholder="Search name or group" spellcheck="false" type="search"/>
-</label></div><div class="crew-toolbar-right flex shrink-0 items-center justify-end gap-1.5"><button class="inline-flex h-control shrink-0 items-center gap-1.5 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40" id="btnTrackingSyncRestDays" title="Update crew last rest days to the latest from the active schedule range and reset the range" type="button"><i data-lucide="calendar-check"></i><span>Update RD and Reset</span></button></div>
+</label></div><div class="crew-toolbar-right flex shrink-0 items-center justify-end gap-1.5"><button class="inline-flex h-control shrink-0 items-center gap-1.5 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40" id="btnTrackingSyncRestDays" title="Update crew last rest days to the latest from the active schedule range and reset the range" type="button"><i data-lucide="calendar-check"></i><span>Update RD and Reset</span></button></div>
 </div>
 </header>
 <div aria-label="Scrollable tracking table" class="directory-scroll min-h-0 flex-1 overflow-auto bg-white" role="region" tabindex="0">
@@ -335,17 +342,17 @@
 <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="16"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
 <span class="sr-only">Search events</span>
 <input aria-label="Search events by title, plan, notes, or date" autocomplete="off" class="h-control min-w-0 max-w-full pl-8 pr-2.5 text-[12.5px] leading-[18px] w-full" id="eventsSearch" placeholder="Search events or date..." spellcheck="false" type="search"/>
-</label></div><div class="crew-toolbar-right flex shrink-0 items-center justify-end gap-1.5"><button class="inline-flex h-control shrink-0 items-center gap-1.5 rounded bg-brand px-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-brand-hover" id="btnAddEvent" type="button"><i data-lucide="plus"></i><span>Add Event</span></button></div></div>
+</label></div><div class="crew-toolbar-right flex shrink-0 items-center justify-end gap-1.5"><button class="inline-flex h-control shrink-0 items-center gap-1.5 rounded bg-brand px-2.5 text-[12px] font-semibold text-white hover:bg-brand-hover" id="btnAddEvent" type="button"><i data-lucide="plus"></i><span>Add Event</span></button></div></div>
 </header>
 <div class="events-workspace min-h-0 flex-1 overflow-y-auto bg-white">
 <div class="events-cal-panel">
 <div class="events-cal-head">
-<button aria-label="Previous month" class="ui-icon-button inline-flex items-center justify-center rounded border border-line bg-white text-ink-2 hover:bg-gray-100 transition-colors" id="btnEvPrevMonth" type="button"><i data-lucide="chevron-left"></i></button>
+<button aria-label="Previous month" class="ui-icon-button inline-flex items-center justify-center rounded border border-line bg-white text-ink-2 hover:bg-gray-100" id="btnEvPrevMonth" type="button"><i data-lucide="chevron-left"></i></button>
 <div class="events-cal-month-wrap">
 <h3 class="events-cal-month" id="evMonthLabel">December 2026</h3>
 <button class="events-today-btn" id="btnEvToday" type="button">Today</button>
 </div>
-<button aria-label="Next month" class="ui-icon-button inline-flex items-center justify-center rounded border border-line bg-white text-ink-2 hover:bg-gray-100 transition-colors" id="btnEvNextMonth" type="button"><i data-lucide="chevron-right"></i></button>
+<button aria-label="Next month" class="ui-icon-button inline-flex items-center justify-center rounded border border-line bg-white text-ink-2 hover:bg-gray-100" id="btnEvNextMonth" type="button"><i data-lucide="chevron-right"></i></button>
 </div>
 <div aria-hidden="true" class="events-cal-weekdays">
 <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
@@ -361,7 +368,7 @@
 <p class="events-selected-label" id="evSelectedDateText">Select a date</p>
 <p class="events-selected-sub" id="evSelectedDateSub">Click a date to filter or add an event</p>
 </div>
-<button class="inline-flex h-control shrink-0 items-center gap-1 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-gray-100" id="btnAddEventOnDate" type="button"><i data-lucide="plus"></i><span>Add</span></button>
+<button class="inline-flex h-control shrink-0 items-center gap-1 rounded border border-line bg-white px-2.5 text-[12px] font-medium text-ink hover:bg-gray-100" id="btnAddEventOnDate" type="button"><i data-lucide="plus"></i><span>Add</span></button>
 </div>
 </div>
 <div class="events-list-panel">
@@ -380,17 +387,17 @@
 </section>
 </main>
 <!-- ADD ROW MODAL -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="taOverlay">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="taOverlay">
 <div aria-describedby="taFor" aria-labelledby="taTitle" aria-modal="true" class="add-row-modal w-full max-w-[460px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <h3 class="text-ui-title font-semibold" id="taTitle">Set TA time</h3>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnTaClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnTaClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain ui-dialog-body">
 <p class="text-xs text-ink-3" id="taFor"></p>
 <div class="mt-3">
 <label class="field-label mb-1.5 block text-xs font-medium text-ink" for="taLabel">Shift</label>
-<select class="ta-list ta-label ui-select block w-full min-w-0 rounded border border-line bg-white text-sm text-ink placeholder:text-ink-3 transition-colors h-auto p-1 mt-1 px-2 py-1.5" id="taLabel" size="1">
+<select class="ta-list ta-label ui-select block w-full min-w-0 rounded border border-line bg-white text-sm text-ink placeholder:text-ink-3 h-auto p-1 mt-1 px-2 py-1.5" id="taLabel" size="1">
 <option value="">No label (time only)</option>
 <option value="OPEN">OPEN</option>
 <option value="MID">MID</option>
@@ -400,11 +407,11 @@
 <div class="ta-grid mt-3 grid grid-cols-2 gap-3">
 <div class="min-w-0">
 <label class="field-label mb-1.5 block text-xs font-medium text-ink" for="taIn">Time in</label>
-<select class="ta-list ui-list block w-full min-w-0 rounded border border-line bg-white px-3 text-sm text-ink placeholder:text-ink-3 transition-colors h-auto p-1" id="taIn" size="8"></select>
+<select class="ta-list ui-list block w-full min-w-0 rounded border border-line bg-white px-3 text-sm text-ink placeholder:text-ink-3 h-auto p-1" id="taIn" size="8"></select>
 </div>
 <div class="min-w-0">
 <label class="field-label mb-1.5 block text-xs font-medium text-ink" for="taOut">Time out</label>
-<select class="ta-list ui-list block w-full min-w-0 rounded border border-line bg-white px-3 text-sm text-ink placeholder:text-ink-3 transition-colors h-auto p-1" id="taOut" size="8"></select>
+<select class="ta-list ui-list block w-full min-w-0 rounded border border-line bg-white px-3 text-sm text-ink placeholder:text-ink-3 h-auto p-1" id="taOut" size="8"></select>
 </div>
 </div>
 <p aria-live="polite" class="ta-preview mt-3 text-sm font-bold text-ink" id="taPreview"></p>
@@ -416,11 +423,11 @@
 </div>
 </div>
 </div>
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="modalOverlay">
-<div aria-labelledby="modalTitle" aria-modal="true" class="add-row-modal w-full max-w-[450px] overflow-hidden bg-white shadow-modal animate-modal-in flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="modalOverlay">
+<div aria-labelledby="modalTitle" aria-modal="true" class="add-row-modal w-full max-w-[450px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <h3 class="text-ui-title font-semibold" id="modalTitle">Add Row</h3>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnModalClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnModalClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain ui-dialog-body" id="modalBody">
 <div id="crewFields">
@@ -473,7 +480,7 @@
 <form id="groupForm" novalidate="">
 <div class="group-dialog-head flex items-center justify-between border-b border-line px-5 py-4 ui-dialog-head">
 <h3 class="text-ui-title font-semibold" id="groupTitle">Add Group</h3>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnGroupClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnGroupClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="group-dialog-body overflow-auto px-5 py-4 ui-dialog-body">
 <div class="mb-3">
@@ -503,11 +510,11 @@
 </form>
 </dialog>
 <!-- DELETE CONFIRMATION (also works in the sandboxed preview) -->
-<div class="overlay fixed inset-0 z-[120] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="deleteOverlay">
+<div class="overlay fixed inset-0 z-[120] items-center justify-center bg-black/30 p-4" id="deleteOverlay">
 <div aria-describedby="deleteMessage deleteNote" aria-labelledby="deleteTitle" aria-modal="true" class="add-row-modal w-full max-w-[450px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="alertdialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <h3 class="text-ui-title font-semibold" id="deleteTitle">Delete row?</h3>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnDeleteClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnDeleteClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain ui-dialog-body">
 <p id="deleteMessage"></p>
@@ -520,11 +527,11 @@
 </div>
 </div>
 <!-- LAST REST DAY (opened from a Tracking row) -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="restOverlay">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="restOverlay">
 <div aria-describedby="restNote" aria-labelledby="restTitle" aria-modal="true" class="add-row-modal w-full max-w-[440px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <h3 class="text-ui-title font-semibold" id="restTitle">Last rest day</h3>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnRestClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnRestClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain ui-dialog-body">
 <p class="text-sm font-medium text-ink" id="restFor"></p>
@@ -556,11 +563,11 @@
 </div>
 </div>
 <!-- SCHEDULE RANGE SETUP -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="rangeOverlay">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="rangeOverlay">
 <div aria-describedby="rangeNote" aria-labelledby="rangeTitle" aria-modal="true" class="add-row-modal w-full max-w-[440px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <h3 class="text-ui-title font-semibold" id="rangeTitle">Schedule Range</h3>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnRangeClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnRangeClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain ui-dialog-body">
 <p class="text-xs text-ink-3" id="rangeNote">Choose your start date and how many days to schedule (minimum 1 day). Each day must be saved and completed before the next unlocks.</p>
@@ -594,11 +601,11 @@
 </div>
 </div>
 <!-- SAME PEOPLE DATES -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="sameCrewOverlay">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="sameCrewOverlay">
 <div aria-describedby="sameCrewNote" aria-labelledby="sameCrewTitle" aria-modal="true" class="add-row-modal w-full max-w-[480px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <h3 class="text-ui-title font-semibold" id="sameCrewTitle">Same People Dates</h3>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnSameCrewClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnSameCrewClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain ui-dialog-body">
 <p class="text-xs text-ink-3" id="sameCrewNote">Pick 2 or more dates that should use the same people. People plotted on the first date will be the only people shown in the crew list on the linked dates (days count badges like Day 4 or 7th Day! stay visible). Other dates stay normal.</p>
@@ -623,14 +630,14 @@
 </div>
 </div>
 <!-- TA GENERATOR (opened from a directory row) -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="availOverlay">
-<div aria-describedby="availName" aria-labelledby="availTitle" aria-modal="true" class="add-row-modal w-full max-w-[520px] overflow-hidden bg-white shadow-modal animate-modal-in flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="availOverlay">
+<div aria-describedby="availName" aria-labelledby="availTitle" aria-modal="true" class="add-row-modal w-full max-w-[520px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between gap-3 border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="availTitle">TA Generator</h3>
 <p class="mt-0.5 truncate text-[12px] text-ink-3" id="availName"></p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnAvailClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnAvailClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <form class="add-row-modal-body av-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain max-h-[62vh] overflow-auto ui-dialog-body" id="availForm" onsubmit="return false">
 <div id="availDays"></div>
@@ -648,14 +655,14 @@
 </div>
 </div>
 <!-- PERSON PREVIEW (one person's TA, day by day) -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="personPreviewOverlay">
-<div aria-labelledby="personPreviewTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[460px] flex-col overflow-hidden rounded bg-white shadow-modal animate-modal-in ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="personPreviewOverlay">
+<div aria-labelledby="personPreviewTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[460px] flex-col overflow-hidden rounded bg-white shadow-modal ui-dialog-panel" role="dialog">
 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-4 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="personPreviewTitle">TA</h3>
 <p class="mt-0.5 text-[12px] text-ink-3" id="personPreviewSub"></p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnPersonPreviewClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnPersonPreviewClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="min-h-0 flex-1 overflow-y-auto px-4 py-3 ui-dialog-body" id="personPreviewBody"></div>
 <div class="flex items-center justify-start gap-2 border-t border-line-soft bg-gray-50 px-4 py-3.5 ui-dialog-foot">
@@ -664,14 +671,14 @@
 </div>
 </div>
 <!-- REQUEST OFF CREW (logbook RO manager) -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="roCrewOverlay">
-<div aria-labelledby="roCrewTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[480px] flex-col overflow-hidden rounded bg-white shadow-modal animate-modal-in ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="roCrewOverlay">
+<div aria-labelledby="roCrewTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[480px] flex-col overflow-hidden rounded bg-white shadow-modal ui-dialog-panel" role="dialog">
 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-4 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="roCrewTitle">Request Off (Logbook)</h3>
 <p class="mt-0.5 truncate text-[12px] text-ink-3" id="roCrewSub">Set or remove RO dates from the logbook</p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnRoCrewClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnRoCrewClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="ro-manage-bar border-b border-line-soft bg-gray-50 px-4 py-3">
 <div class="ro-manage-fields">
@@ -696,14 +703,14 @@
 </div>
 </div>
 <!-- PERSON LOGBOOK REQUEST OFF DATES (opened from Tracking RO column or Last rest day) -->
-<div class="overlay fixed inset-0 z-[105] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="roPersonOverlay">
-<div aria-labelledby="roPersonTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[440px] flex-col overflow-hidden rounded-lg border border-line bg-white shadow-modal animate-modal-in ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[105] items-center justify-center bg-black/30 p-4" id="roPersonOverlay">
+<div aria-labelledby="roPersonTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[440px] flex-col overflow-hidden rounded-lg border border-line bg-white shadow-modal ui-dialog-panel" role="dialog">
 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-4 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="roPersonTitle">Logbook Request Off</h3>
 <p class="mt-0.5 truncate text-[12px] text-ink-3" id="roPersonSub"></p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnRoPersonClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnRoPersonClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="ro-manage-bar border-b border-line-soft bg-gray-50 px-4 py-3">
 <div class="ro-manage-fields">
@@ -724,14 +731,14 @@
 </div>
 </div>
 <!-- DAY EVENTS QUICK VIEW (Daily Schedule toolbar) -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="dayEventsOverlay">
-<div aria-labelledby="dayEventsTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[480px] flex-col overflow-hidden rounded bg-white shadow-modal animate-modal-in ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="dayEventsOverlay">
+<div aria-labelledby="dayEventsTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[480px] flex-col overflow-hidden rounded bg-white shadow-modal ui-dialog-panel" role="dialog">
 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-4 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="dayEventsTitle">Events on this Date</h3>
 <p class="mt-0.5 truncate text-[12px] text-ink-3" id="dayEventsSub">No date selected</p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnDayEventsClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnDayEventsClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="min-h-0 flex-1 overflow-y-auto px-4 py-3 ui-dialog-body" id="dayEventsList"></div>
 <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line-soft bg-gray-50 px-4 py-3.5 ui-dialog-foot">
@@ -744,14 +751,14 @@
 </div>
 </div>
 <!-- ADD / EDIT MANAGER EVENT -->
-<div class="overlay fixed inset-0 z-[110] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="eventModalOverlay">
-<div aria-labelledby="eventModalTitle" aria-modal="true" class="add-row-modal w-full max-w-[460px] overflow-hidden bg-white shadow-modal animate-modal-in flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[110] items-center justify-center bg-black/30 p-4" id="eventModalOverlay">
+<div aria-labelledby="eventModalTitle" aria-modal="true" class="add-row-modal w-full max-w-[460px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="eventModalTitle">Add Event</h3>
 <p class="mt-0.5 truncate text-[12px] text-ink-3" id="eventModalSub">Save a store event or staffing reminder to plan crew</p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnEventModalClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnEventModalClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <form class="flex min-h-0 flex-1 flex-col" id="eventModalForm" novalidate="">
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain ui-dialog-body space-y-3">
@@ -781,14 +788,14 @@
 </div>
 </div>
 <!-- CREW PICKER MODAL -->
-<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="crewPickOverlay">
-<div aria-labelledby="crewPickTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[460px] flex-col overflow-hidden rounded bg-white shadow-modal animate-modal-in ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[100] items-center justify-center bg-black/30 p-4" id="crewPickOverlay">
+<div aria-labelledby="crewPickTitle" aria-modal="true" class="flex max-h-[88vh] w-full max-w-[460px] flex-col overflow-hidden rounded bg-white shadow-modal ui-dialog-panel" role="dialog">
 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-4 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="crewPickTitle">Choose crew</h3>
 <p class="mt-0.5 truncate text-[12px] text-ink-3" id="crewPickSub"></p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnCrewPickClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnCrewPickClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="shrink-0 px-4 pt-3 pb-2 sm:px-5">
 <input aria-label="Search crew" autocomplete="off" class="w-full rounded-sm border border-line bg-white px-3 py-2 text-[14px]" id="crewPickSearch" placeholder="Search or type a name" spellcheck="false" type="text"/>
@@ -806,11 +813,11 @@
 </div>
 </div>
 <!-- IMAGE PREVIEW MODAL -->
-<div class="preview-overlay fixed inset-0 z-[200] items-center justify-center bg-black/55 p-5 backdrop-blur-[6px]" id="previewOverlay">
-<div aria-labelledby="previewTitle" aria-modal="true" class="preview-modal flex w-[820px] max-w-[92vw] animate-modal-in flex-col overflow-hidden rounded bg-white shadow-modal-xl max-nav:w-[98vw] ui-dialog-panel" role="dialog">
+<div class="preview-overlay fixed inset-0 z-[200] items-center justify-center bg-black/55 p-5" id="previewOverlay">
+<div aria-labelledby="previewTitle" aria-modal="true" class="preview-modal flex w-[820px] max-w-[92vw] flex-col overflow-hidden rounded bg-white shadow-modal-xl max-nav:w-[98vw] ui-dialog-panel" role="dialog">
 <div class="flex shrink-0 items-center justify-between border-b border-line-soft px-5 py-4 ui-dialog-head">
 <h3 class="text-ui-title font-semibold" id="previewTitle"><i class="inline-icon mr-1 inline-block h-[15px] w-[15px] align-[-2px]" data-lucide="camera"></i> Image Preview</h3>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnPreviewClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnPreviewClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gray-100 p-5 ui-dialog-body" id="previewBody">
 <div aria-live="polite" class="flex flex-col items-center gap-3 text-[13px] font-medium text-ink-3" id="previewLoading" role="status">
@@ -830,14 +837,14 @@
 </div>
 </div>
 <!-- SCHEDULE REPORT FALLBACK / COPY DIALOG -->
-<div class="overlay fixed inset-0 z-[105] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="reportOverlay">
-<div aria-labelledby="reportModalTitle" aria-modal="true" class="add-row-modal w-full max-w-[500px] overflow-hidden bg-white shadow-modal animate-modal-in flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[105] items-center justify-center bg-black/30 p-4" id="reportOverlay">
+<div aria-labelledby="reportModalTitle" aria-modal="true" class="add-row-modal w-full max-w-[500px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="reportModalTitle">Schedule Report</h3>
 <p class="mt-0.5 text-xs text-ink-3">Ready to paste and send to your crew</p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnReportClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnReportClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain ui-dialog-body">
 <textarea aria-label="Schedule report message" class="w-full rounded border border-line bg-page p-3 font-sans text-[13px] leading-relaxed text-ink" id="reportTextArea" readonly="" rows="14"></textarea>
@@ -849,14 +856,14 @@
 </div>
 </div>
 <!-- SAVE SCHEDULE CHOICE DIALOG -->
-<div class="overlay fixed inset-0 z-[105] items-center justify-center bg-black/30 p-4 backdrop-blur-[3px]" id="saveChoiceOverlay">
-<div aria-labelledby="saveChoiceTitle" aria-modal="true" class="add-row-modal w-full max-w-[420px] overflow-hidden bg-white shadow-modal animate-modal-in flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
+<div class="overlay fixed inset-0 z-[105] items-center justify-center bg-black/30 p-4" id="saveChoiceOverlay">
+<div aria-labelledby="saveChoiceTitle" aria-modal="true" class="add-row-modal w-full max-w-[420px] overflow-hidden bg-white shadow-modal flex min-h-0 max-h-full flex-col rounded-lg border border-line ui-dialog-panel" role="dialog">
 <div class="add-row-modal-head flex items-center justify-between border-b border-line-soft px-4 py-4 shrink-0 ui-dialog-head">
 <div class="min-w-0">
 <h3 class="text-ui-title font-semibold" id="saveChoiceTitle">Save Schedule</h3>
 <p class="mt-0.5 text-xs text-ink-3" id="saveChoiceSub">Choose what to save to the database</p>
 </div>
-<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink transition-colors ui-icon-button" id="btnSaveChoiceClose" type="button"><i data-lucide="x"></i></button>
+<button aria-label="Close" class="btn-close inline-flex shrink-0 items-center justify-center rounded text-ink-3 hover:bg-gray-100 hover:text-ink ui-icon-button" id="btnSaveChoiceClose" type="button"><i data-lucide="x"></i></button>
 </div>
 <div class="add-row-modal-body px-4 py-4 min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-2.5 ui-dialog-body">
 <button class="save-choice-btn is-primary" id="btnSaveChoiceCurrent" type="button">
